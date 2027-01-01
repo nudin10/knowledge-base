@@ -139,5 +139,30 @@ export const prompts = [
     "n": "23",
     "meta": "2027-01-01 · Claude Code (Fable 5.2)",
     "text": "push once ur done."
+  },
+  {
+    "n": "24",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "btw i think some might not know what antigravity is or agents is, for now lets link to an easy to read blog on how to setup agent. preferably from trusted website maybe anthropic. google, openai, etc. need it to be easy"
+  },
+  {
+    "n": "25",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "place this at the end. when zeus ask user to try for themself"
+  },
+  {
+    "n": "26",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "cool. can we have custom icon to the ascend page. actually jsut give custom icons to all knowledge base page asw ell. u can use agy to help"
+  },
+  {
+    "n": "27",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "icon tab"
+  },
+  {
+    "n": "28",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "push once ur done"
   }
 ];

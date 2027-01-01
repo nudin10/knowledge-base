@@ -376,6 +376,8 @@ body {
 .trial-steps li::marker { font: 900 1.2em var(--display); }
 .trial-steps a { color: inherit; font-weight: 800; text-decoration-thickness: 2px; text-underline-offset: 0.18em; text-decoration-color: var(--storm-hi); }
 .trial-steps a:hover { color: var(--storm); }
+/* A way in for a reader who has never installed an agent. */
+.trial-help { display: block; margin-top: 0.35em; font-size: 0.88em; line-height: 1.4; }
 .decree { margin: 0.6em 0 0.9em; padding: 0.85em 1.05em; background: var(--ink); color: var(--paper); font: italic 500 1em/1.45 var(--body); }
 .decree::selection { background: var(--bolt); color: var(--ink); }
 .trial .slab-ink { font-size: 1.15rem; }
