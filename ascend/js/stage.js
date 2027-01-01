@@ -44,10 +44,13 @@ function noopStage() {
   return { ok: false, setScene: f, fx: f, resize: f, setPaused: f, sleep: f, ready: Promise.resolve() };
 }
 
-export function createStage(canvas, { reduced = false, ink: wantInk = true, onProgress = () => {}, episode = 1 } = {}) {
-  // Episode two happens the morning after: daylight on the mountain, and a
-  // second set, the spring, inside it.
-  const day = episode === 2;
+export function createStage(canvas, { reduced = false, ink: wantInk = true, onProgress = () => {}, episode = 1, sets = {} } = {}) {
+  // Episode one is a night storm. Episode two is the morning after, with a second
+  // set inside the mountain (the spring). Episode three is a gold afternoon, with
+  // a set of its own that arrives as `sets.floor` (see floor.js).
+  const day = episode >= 2;
+  const ep2 = episode === 2;
+  const ep3 = episode === 3;
   // What has to arrive before the stage is worth showing: each painting, then
   // the first drawn frame (which is also when the shaders get compiled).
   let wanted = 1;
@@ -243,16 +246,16 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     top: { value: new THREE.Color(C.skyTop) },
     mid: { value: new THREE.Color(C.skyMid) },
     low: { value: new THREE.Color(C.skyLow) },
-    dawnTop: { value: new THREE.Color(day ? 0x3a2bb0 : 0x2a1d8f) },
-    dawnMid: { value: new THREE.Color(day ? 0xe8799f : 0xff9d3c) },
-    dawnLow: { value: new THREE.Color(day ? 0xffd9a6 : 0xffe03a) },
+    dawnTop: { value: new THREE.Color(ep3 ? 0x3344c4 : day ? 0x3a2bb0 : 0x2a1d8f) },
+    dawnMid: { value: new THREE.Color(ep3 ? 0xf2a65a : day ? 0xe8799f : 0xff9d3c) },
+    dawnLow: { value: new THREE.Color(ep3 ? 0xffe7ad : day ? 0xffd9a6 : 0xffe03a) },
     dawn: { value: day ? 1 : 0 },
   };
   // What the fog, the cloud sea and the paintings turn toward as `dawn` rises:
   // gold for episode one's sunrise, rose for episode two's morning.
-  const DAWN_FOG = new THREE.Color(day ? 0xe58aa6 : 0xffb347);
-  const DAWN_CLOUD = new THREE.Color(day ? 0xf7b7c9 : 0xffd36b);
-  const DAWN_PAINT = day ? [0.75, 0.32, -0.3] : [1.1, 0.5, -0.7];
+  const DAWN_FOG = new THREE.Color(ep3 ? 0xe9a465 : day ? 0xe58aa6 : 0xffb347);
+  const DAWN_CLOUD = new THREE.Color(ep3 ? 0xffd2a0 : day ? 0xf7b7c9 : 0xffd36b);
+  const DAWN_PAINT = ep3 ? [0.95, 0.42, -0.55] : day ? [0.75, 0.32, -0.3] : [1.1, 0.5, -0.7];
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(600, 24, 16),
     new THREE.ShaderMaterial({
@@ -577,7 +580,7 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
   let guess = null;
   let echo = null;
   const PLOT_Z = 8; // in episode two the shrine stands forward, clear of the ledge above
-  if (day) {
+  if (ep2) {
     beacon = makeTower();
     beacon.position.set(0, 0, PLOT_Z);
     beacon.scale.set(1.3, 0.01, 1.3);
@@ -791,7 +794,19 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
   const CAVE_Y = -400;
   const POOL_Z = -12;
   const WALL_Z = -30;
-  const cave = day ? buildCave() : null;
+  const cave = ep2 ? buildCave() : null;
+
+  // ── Episode three's set: Athena's drawing floor. It stands on its own above
+  // the clouds, with the mountain put away while the camera is there.
+  const agora = sets.floor
+    ? sets.floor({ M, toon, box, cyl, ink, flat, column, pediment, crumple, makeTower, makeShrine, rng, expoOut, reduced, portrait: () => camera.aspect < 0.8 })
+    : null;
+  if (agora) scene.add(agora.g);
+  if (ep3) {
+    // Afternoon sun: a warm key light and a cool one from behind.
+    moon.color.setHex(0xfff0d0);
+    rim.color.setHex(0x9dbcff);
+  }
   function buildCave() {
     const g = new THREE.Group();
     g.position.y = CAVE_Y;
@@ -1059,6 +1074,7 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
 
     archive: () => ({ p: [0, CAVE_Y + 12, portrait() ? 38 : 26], t: [0, CAVE_Y + 12, WALL_Z] }),
   };
+  if (agora) Object.assign(shots, agora.shots);
   function ledgeShot(i, side) {
     const x = LEDGE_X[i];
     const y = LEDGE_Y[i];
@@ -1151,7 +1167,11 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
       moveTo('l3', 1600);
     }
     if (name === 'gate') gateGoal = 1;
-    if (!day) return;
+    if (agora) {
+      agora.fx(name, now);
+      return;
+    }
+    if (!ep2) return;
 
     // Episode two. On the building plot:
     if (name === 'lighthouse') {
@@ -1243,6 +1263,24 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     }));
   };
 
+  // Episode three's cut between the mountain (its title) and Athena's floor.
+  let onFloor = false;
+  const goFloor = (v) => {
+    onFloor = v;
+    agora.g.visible = v;
+    world.visible = ceiling.mesh.visible = !v;
+    boltMesh.visible = false;
+    scene.fog.near = v ? 70 : 50;
+    scene.fog.far = v ? 320 : 260;
+    if (reduced) return;
+    canvas.style.transition = 'none';
+    canvas.style.opacity = '0';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      canvas.style.transition = 'opacity 0.7s linear';
+      canvas.style.opacity = '1';
+    }));
+  };
+
   const setScene = (name, { instant = false } = {}) => {
     if (name === current && !instant) return;
     const climbing = /^l\d$/.test(name) && /^(l\d|title|temple)$/.test(current || 'title');
@@ -1251,6 +1289,13 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     if (cave && isCave(name) !== inCave) {
       goUnder(isCave(name));
       instant = true; // a cut, not a flight through the rock
+    }
+    if (agora) {
+      if (agora.has(name) !== onFloor) {
+        goFloor(agora.has(name));
+        instant = true;
+      }
+      if (onFloor) agora.enter(name);
     }
     if (echo) echo.visible = name === 'shrine';
     if (name === 'shrine') {
@@ -1412,7 +1457,7 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
   const frame = (now) => {
     if (paused || asleep) return;
     requestAnimationFrame(frame);
-    const moving = Boolean(tween) || now < busyUntil || (beacon && beacon.visible) || tower.visible;
+    const moving = Boolean(tween) || now < busyUntil || (beacon && beacon.visible) || tower.visible || (onFloor && agora.moving());
     const due = moving ? 1000 / 60 : 1000 / 30;
     if (now - lastDraw < due - 1.5) return;
     lastDraw = now;
@@ -1439,7 +1484,8 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     sky.position.copy(camera.position);
 
     if (reduced && gateOpen > 0.01 && gateOpen < 0.995) layCloud(ceiling, 0, gateOpen);
-    if (!inCave) lightFires(t);
+    if (!inCave && !onFloor) lightFires(t);
+    if (onFloor) agora.frame(now);
     if (!reduced && inCave) {
       for (const f of flames) {
         if (!f.light) continue;
@@ -1489,8 +1535,9 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
       if (k >= 1) shrineAnim = null;
     }
 
-    if (day) {
+    if (ep2) {
       if (beaconAnim && now >= beaconAnim.t0) {
+
         const k = Math.min(1, (now - beaconAnim.t0) / beaconAnim.ms);
         beacon.scale.y = beaconAnim.from + (beaconAnim.to - beaconAnim.from) * expoOut(k);
         if (k >= 1) {

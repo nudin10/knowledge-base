@@ -122,7 +122,7 @@ export const story = [
   ] },
   { s: 'mnemo', t: 'Two rules for the tablet. Keep it short: if it is longer than you would read yourself, have it cut down.' },
   { s: 'mnemo', t: 'And keep it true. When something changes, have Talos change the tablet before you send it off for the night.' },
-  { s: 'mnemo', e: 'stern', t: 'A tablet that is wrong is worse than no tablet, because Talos will believe every word of it.' },
+  { s: 'mnemo', e: 'stern', cut: true, t: 'A tablet that is wrong is worse than no tablet, because Talos will believe every word of it.' },
   { s: 'mnemo', t: 'You will also catch yourself telling it the same thing for the second time. When you do, stop, and have it carve that instead.' },
   { choice: [{ t: 'The tablet is down here, and Talos works up on the mountain.' }] },
   { s: 'talos', t: 'I could climb down to read it each morning. It is four thousand steps. I counted them on the way, and I will not remember the count.' },
@@ -249,6 +249,6 @@ export const CAST = {
   zeus: { name: 'Zeus', expressions: ['calm', 'stern', 'laugh'] },
   talos: { name: 'Talos', expressions: ['idle'] },
   // A line may ask for a face that is not drawn yet ('warm'); it then plays with the resting one.
-  mnemo: { name: 'Mnemosyne', expressions: ['calm', 'stern'] },
+  mnemo: { name: 'Mnemosyne', expressions: ['calm', 'stern', 'warm'] },
 
 };

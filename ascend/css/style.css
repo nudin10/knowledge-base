@@ -32,6 +32,8 @@
   --bolt: oklch(0.9 0.185 100);
   --verdigris: oklch(0.83 0.13 168);
   --rose: oklch(0.79 0.135 358); /* Mnemosyne's colour, as verdigris is Talos's */
+  --steel: oklch(0.83 0.095 245); /* Athena's */
+  --ep: var(--bolt); /* the accent of the episode being played */
 
   --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
   --body: "Alegreya Sans", "Gill Sans", "Trebuchet MS", sans-serif;
@@ -177,6 +179,9 @@ body {
 [data-screen="trial"] :is(.hud, .alt),
 [data-screen="scrolls"] :is(.hud, .alt) { display: none; }
 .carding .hud-act { visibility: hidden; } /* the act card is saying the same words, larger */
+/* The menu button stays up on the title screen, once we know who is reading, and beside the trial card. */
+[data-screen="title"][data-known] .hud, [data-screen="trial"] .hud { display: flex; justify-content: flex-end; z-index: 9; }
+[data-screen="title"] .hud-act, [data-screen="trial"] .hud-act { display: none; }
 
 /* ───────── Title */
 
@@ -199,7 +204,7 @@ body {
 .title-note b { color: var(--paper); font-weight: 800; }
 .title-note a { color: var(--paper); font-weight: 800; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 .title-note a:hover { color: var(--bolt); }
-[data-episode="2"] .title-sub { max-width: 30ch; margin-bottom: clamp(10px, 1.6vh, 16px); }
+[data-episode]:not([data-episode="1"]) .title-sub { max-width: 30ch; margin-bottom: clamp(10px, 1.6vh, 16px); }
 a.text-btn { display: inline-flex; align-items: center; }
 
 /* ───────── Episode menu: on the title screen only. It opens upward, because the title sits at the foot of the screen. */
@@ -285,7 +290,7 @@ a.text-btn { display: inline-flex; align-items: center; }
 .sprite img { transition: opacity 0.12s linear; }
 .sprite img.show { opacity: 1; transition: none; }
 .sprite.swap { animation: face 0.3s var(--out); }
-.sprite:is([data-who="zeus"], [data-who="mnemo"]) { right: max(1vw, calc(50% - 640px)); transform: translateX(34%) skewX(-8deg); }
+.sprite:is([data-who="zeus"], [data-who="mnemo"], [data-who="athena"]) { right: max(1vw, calc(50% - 640px)); transform: translateX(34%) skewX(-8deg); }
 .sprite[data-who="talos"] { left: max(0vw, calc(50% - 650px)); height: min(84vh, 900px); height: min(84dvh, 900px); transform: translateX(-34%) skewX(8deg); }
 .sprite.on { opacity: 1; transform: scale(0.97); }
 .sprite.on.speaking { transform: none; z-index: 1; filter: drop-shadow(12px 14px 0 oklch(0.13 0.05 285 / 0.5)); }
@@ -329,7 +334,7 @@ a.text-btn { display: inline-flex; align-items: center; }
   background: var(--ink);
   animation: tick 0.75s steps(1) infinite;
 }
-.watch .sprite:is([data-who="zeus"], [data-who="mnemo"]).on { transform: translateX(60%); opacity: 0; }
+.watch .sprite:is([data-who="zeus"], [data-who="mnemo"], [data-who="athena"]).on { transform: translateX(60%); opacity: 0; }
 .watch .sprite[data-who="talos"].on { transform: translateX(-60%); opacity: 0; }
 
 /* ───────── Cut-in */
@@ -385,6 +390,7 @@ a.text-btn { display: inline-flex; align-items: center; }
 .dlg { position: relative; min-height: clamp(132px, 21vh, 180px); padding: clamp(22px, 3.2vw, 32px) clamp(22px, 4.4vw, 50px) clamp(20px, 2.8vw, 28px); --who: var(--bolt); }
 .dlg[data-who="talos"] { --who: var(--verdigris); }
 .dlg[data-who="mnemo"] { --who: var(--rose); }
+.dlg[data-who="athena"] { --who: var(--steel); }
 .dlg::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: var(--ink); border: 3px solid var(--paper); box-shadow: 10px 10px 0 var(--who);
@@ -437,6 +443,11 @@ a.text-btn { display: inline-flex; align-items: center; }
 .trial-say b { font: 900 0.95em/1 var(--display); font-style: normal; text-transform: uppercase; letter-spacing: 0.05em; background: var(--bolt); padding: 0.22em 0.5em 0.14em; margin-right: 0.55em; }
 /* Zeus beside the card, speaking in a small version of the dialogue panel. Wide screens only. */
 .trial-zeus { display: none; }
+/* Room for the menu button above the card, where the card has the whole width. */
+@media not ((min-width: 1040px) and (min-aspect-ratio: 5/4)) {
+  .trial { padding-top: calc(var(--safe-t) + 50px); }
+}
+
 [data-screen="trial"] .cast { display: none; }
 @media (min-width: 1040px) and (min-aspect-ratio: 5/4) {
   .trial {
@@ -491,18 +502,20 @@ a.text-btn { display: inline-flex; align-items: center; }
 .asc.on #asc-next { animation: slam-left 0.7s var(--out) 0.66s backwards; }
 
 /* Episode two ends in Mnemosyne's colour: the entry she writes in her archive. */
-[data-episode="2"] .asc-field { background: var(--rose); }
-[data-episode="2"] .asc-rank { color: var(--rose); }
-[data-episode="2"] .slab-ink { color: var(--paper); }
+[data-episode="2"] { --ep: var(--rose); }
+[data-episode="3"] { --ep: var(--steel); }
+[data-episode]:not([data-episode="1"]) .asc-field { background: var(--ep); }
+[data-episode]:not([data-episode="1"]) .asc-rank { color: var(--ep); }
+[data-episode]:not([data-episode="1"]) .slab-ink { color: var(--paper); }
 .asc-stamp { margin: 1.1em 0 0; max-width: 30ch; font: 800 clamp(1.1rem, 1rem + 0.5vw, 1.4rem)/1.3 var(--body); }
 .asc-stamp + .asc-work { margin-top: 0.3em; }
 .asc.on .asc-stamp { animation: slam-left 0.7s var(--out) 0.5s backwards; }
-[data-episode="2"] .asc.on .asc-work { animation-delay: 0.58s; }
-[data-episode="2"] .cutin { background: var(--rose); }
-[data-episode="2"] .trial-card { box-shadow: 12px 12px 0 var(--rose); }
-[data-episode="2"] .trial-say b { background: var(--rose); }
-[data-episode="2"] .trial-zeus { --who: var(--rose); }
-[data-episode="2"] .trial-zeus::before { box-shadow: 10px 10px 0 var(--rose); }
+[data-episode]:not([data-episode="1"]) .asc.on .asc-work { animation-delay: 0.58s; }
+[data-episode]:not([data-episode="1"]) .cutin { background: var(--ep); }
+[data-episode]:not([data-episode="1"]) .trial-card { box-shadow: 12px 12px 0 var(--ep); }
+[data-episode]:not([data-episode="1"]) .trial-say b { background: var(--ep); }
+[data-episode]:not([data-episode="1"]) .trial-zeus { --who: var(--ep); }
+[data-episode]:not([data-episode="1"]) .trial-zeus::before { box-shadow: 10px 10px 0 var(--ep); }
 
 /* ───────── The scrolls */
 
@@ -541,7 +554,7 @@ a.text-btn { display: inline-flex; align-items: center; }
 /* ───────── Backlog */
 
 .log {
-  padding: 0; width: min(92vw, 700px); max-height: 82vh; max-height: 82dvh; overflow: hidden;
+  padding: 0; width: min(92vw, 700px); height: min(82vh, 580px); height: min(82dvh, 580px); max-height: none; overflow: hidden;
   background: var(--ink); color: var(--paper); border: 3px solid var(--paper); box-shadow: 12px 12px 0 var(--bolt);
   user-select: text; -webkit-user-select: text;
 }
@@ -549,10 +562,34 @@ a.text-btn { display: inline-flex; align-items: center; }
 .log::backdrop { background: oklch(0.13 0.05 285 / 0.72); }
 .log-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 3px solid var(--paper); }
 .log-h { margin: 0; font: 900 2rem/1 var(--display); text-transform: uppercase; }
-.log-list { list-style: none; margin: 0; padding: 16px 20px 24px; overflow: auto; display: grid; gap: 0.8em; font: 500 1.1rem/1.4 var(--body); scrollbar-color: var(--bolt) var(--ink); }
+.log-list { list-style: none; margin: 0; padding: 16px 20px 24px; min-height: 0; overflow: auto; display: grid; gap: 0.8em; font: 500 1.1rem/1.4 var(--body); scrollbar-color: var(--bolt) var(--ink); }
+/* The menu's two panels, "So far" and "You", and the way out underneath them. */
+.tabs { display: flex; gap: 12px; padding: 14px 22px 0; }
+.tab {
+  appearance: none; cursor: pointer; border-radius: 0; min-height: 44px; padding: 0.5em 0.9em 0.38em;
+  font: 900 1.05rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.06em;
+  background: none; color: var(--paper); border: 3px solid var(--storm-hi); transform: skewX(var(--skew));
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.tab:hover { border-color: var(--paper); }
+.tab[aria-selected="true"] { background: var(--bolt); color: var(--ink); border-color: var(--bolt); }
+.log-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.you { gap: 16px; padding: 18px 22px 24px; overflow: auto; scrollbar-color: var(--bolt) var(--ink); }
+.you label { display: block; margin-bottom: 0.45em; font: 900 0.95rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.08em; color: var(--lilac); }
+.you .entry-in { font-size: 1.25rem; box-shadow: none; }
+.you .entry-in:focus { box-shadow: 6px 6px 0 var(--bolt); }
+.you-title { margin: 0; color: var(--lilac); font: 500 1.05rem/1.4 var(--body); overflow-wrap: anywhere; }
+.you-title b { color: var(--paper); font-weight: 800; }
+.you-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6em 1.2em; padding: 2px 8px 6px 4px; }
+.you-note { font-weight: 800; color: var(--bolt); }
+.menu-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.2em; padding: 8px 22px; border-top: 3px solid var(--storm-hi); }
+.menu-foot p { margin: 0; padding: 0.5em 0; color: var(--lilac); font: 500 1rem/1.35 var(--body); }
+
 .log-list b { font: 900 0.95em/1 var(--display); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bolt); margin-right: 0.6em; }
 .log-list li[data-who="talos"] b { color: var(--verdigris); }
 .log-list li[data-who="mnemo"] b { color: var(--rose); }
+.log-list li[data-who="athena"] b { color: var(--steel); }
+
 .log-list li[data-who="you"] b { color: var(--paper); }
 .log-list li[data-who="you"] { color: var(--lilac); }
 .log-empty { color: var(--lilac); }
@@ -579,10 +616,10 @@ a.text-btn { display: inline-flex; align-items: center; }
 /* ───────── Phones held upright */
 
 @media (max-aspect-ratio: 4/5) {
-  .sprite:is([data-who="zeus"], [data-who="mnemo"]) { right: -19vw; height: 76vh; height: 76dvh; }
+  .sprite:is([data-who="zeus"], [data-who="mnemo"], [data-who="athena"]) { right: -19vw; height: 76vh; height: 76dvh; }
   .sprite[data-who="talos"] { left: -20vw; height: 72vh; height: 72dvh; }
   /* Only one of them fits on a phone: whoever is not speaking steps back. */
-  .sprite:is([data-who="zeus"], [data-who="mnemo"]).on:not(.speaking) { transform: translateX(34%) scale(0.92); }
+  .sprite:is([data-who="zeus"], [data-who="mnemo"], [data-who="athena"]).on:not(.speaking) { transform: translateX(34%) scale(0.92); }
   .sprite[data-who="talos"].on:not(.speaking) { transform: translateX(-30%) scale(0.9); }
   .deck { gap: 30px; }
   .actcard { top: 16%; }
@@ -594,9 +631,9 @@ a.text-btn { display: inline-flex; align-items: center; }
   .dlg { min-height: 104px; }
   .title-word { font-size: clamp(4rem, 30vh, 9rem); }
   /* Episode two's title carries two more lines, so everything on it is set smaller. */
-  [data-episode="2"] .title-word { font-size: clamp(3.2rem, 23vh, 9rem); }
-  [data-episode="2"] .title-sub { margin: 10px 0 6px; max-width: 46ch; font-size: 1.05rem; }
-  [data-episode="2"] .title-note { margin-bottom: 8px; max-width: 60ch; font-size: 0.95rem; }
+  [data-episode]:not([data-episode="1"]) .title-word { font-size: clamp(3.2rem, 23vh, 9rem); }
+  [data-episode]:not([data-episode="1"]) .title-sub { margin: 10px 0 6px; max-width: 46ch; font-size: 1.05rem; }
+  [data-episode]:not([data-episode="1"]) .title-note { margin-bottom: 8px; max-width: 60ch; font-size: 0.95rem; }
 
   .actcard-n { font-size: clamp(7rem, 52vh, 16rem); }
   /* A phone on its side: the answers are set tighter so the stack stays clear of the top bar. */
@@ -621,6 +658,6 @@ a.text-btn { display: inline-flex; align-items: center; }
 .still *, .still *::before, .still *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
 
 /* Episode two is played in daylight, where a listener dimmed all the way to ink reads as a statue. */
-[data-episode="2"] .sprite { filter: saturate(0.4) brightness(0.6) contrast(1.05); }
-[data-episode="2"] .sprite.on.speaking { filter: drop-shadow(12px 14px 0 oklch(0.13 0.05 285 / 0.5)); }
-[data-episode="2"] .sprite.on.speaking.working { filter: drop-shadow(12px 14px 0 oklch(0.13 0.05 285 / 0.5)) drop-shadow(0 0 22px color-mix(in oklch, var(--verdigris) 50%, transparent)); }
+[data-episode]:not([data-episode="1"]) .sprite { filter: saturate(0.4) brightness(0.6) contrast(1.05); }
+[data-episode]:not([data-episode="1"]) .sprite.on.speaking { filter: drop-shadow(12px 14px 0 oklch(0.13 0.05 285 / 0.5)); }
+[data-episode]:not([data-episode="1"]) .sprite.on.speaking.working { filter: drop-shadow(12px 14px 0 oklch(0.13 0.05 285 / 0.5)) drop-shadow(0 0 22px color-mix(in oklch, var(--verdigris) 50%, transparent)); }

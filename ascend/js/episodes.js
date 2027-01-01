@@ -3,6 +3,8 @@
 export const EPISODES = [
   { n: 1, numeral: 'I', title: 'The first climb', href: './' },
   { n: 2, numeral: 'II', title: 'The day after', href: '2/' },
+  { n: 3, numeral: 'III', title: 'Something larger', href: '3/' },
+
 ];
 
 // The episode menu on the title screen: a button that opens a list of links.

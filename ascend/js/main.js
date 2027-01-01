@@ -3,10 +3,9 @@ import { episodeMenu } from './episodes.js';
 
 // Which episode this page is. Each has its own story and its own prompt log;
 // everything else (engine, stage, styles) is shared.
-const episode = document.documentElement.dataset.episode === '2' ? 2 : 1;
-const [ep, { prompts }] = await Promise.all(
-  episode === 2 ? [import('./script2.js'), import('./prompts2.js')] : [import('./script.js'), import('./prompts.js')],
-);
+const episode = Number(document.documentElement.dataset.episode) || 1;
+const file = episode === 1 ? '' : String(episode); // script.js, script2.js, script3.js…
+const [ep, { prompts }] = await Promise.all([import(`./script${file}.js`), import(`./prompts${file}.js`)]);
 
 const q = new URLSearchParams(location.search);
 const devMode = q.has('at') || q.has('dev');
@@ -55,8 +54,11 @@ const idle = () => {};
 let stage = { ok: false, setScene: idle, fx: idle, resize: idle, setPaused: idle, sleep: idle, ready: Promise.resolve() };
 try {
   const { createStage } = await import('./stage.js');
+  // An episode with a 3D set of its own brings it along.
+  const sets = episode === 3 ? { floor: (await import('./floor.js')).buildFloor } : {};
   performance.mark('stage-code');
-  stage = createStage(document.getElementById('stage'), { reduced, episode, ink: q.get('ink') !== '0', onProgress: (f) => fill('paintings', f) });
+  stage = createStage(document.getElementById('stage'), { reduced, episode, sets, ink: q.get('ink') !== '0', onProgress: (f) => fill('paintings', f) });
+
 } catch (err) {
   console.warn('3D stage unavailable:', err);
 }

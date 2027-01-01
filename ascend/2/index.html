@@ -56,7 +56,7 @@
   <header class="hud" aria-label="Progress">
     <p class="hud-act" id="hud-act" aria-live="polite"></p>
     <div class="hud-right">
-      <button class="icon-btn" id="log-open" type="button" aria-label="Read back what was said">
+      <button class="icon-btn" id="log-open" type="button" aria-label="Menu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>
       </button>
     </div>
@@ -104,7 +104,7 @@
   </div>
 
   <!-- Close-up band for the big lines -->
-  <div class="cutin" id="cutin" aria-hidden="true"><img alt="" src="assets/img/zeus-eyes.webp" decoding="async"></div>
+  <div class="cutin" id="cutin" aria-hidden="true"><img alt="" src="assets/img/mnemo-eyes.webp" decoding="async"></div>
 
   <!-- Act card -->
   <div class="actcard" id="actcard" aria-hidden="true">
@@ -183,7 +183,7 @@
       <h2 class="scrolls-h" id="scrolls-h">The scrolls</h2>
       <p class="scrolls-sub">These are the prompts that made this episode, exactly as they were typed. The numbers carry on from episode one.</p>
       <ol class="scrolls-list" id="scrolls-list"></ol>
-      <p class="scrolls-next">Episode three is being written. Athena teaches it, and it is about planning something larger than a shrine.</p>
+      <p class="scrolls-next">Athena is waiting in episode three. It is in the episode menu on the title screen.</p>
       <div class="scrolls-actions">
         <a class="slab slab-bolt" href="https://github.com/nudin10/knowledge-base/tree/main/ascend">See the source</a>
         <button class="text-btn" id="again" type="button">Play this one again</button>
@@ -191,15 +191,40 @@
     </div>
   </section>
 
-  <!-- Backlog -->
+  <!-- The menu: what has been said so far, who the reader is, and the way out -->
   <dialog class="log" id="log" aria-labelledby="log-h">
     <div class="log-head">
-      <h2 class="log-h" id="log-h">So far</h2>
+      <h2 class="log-h" id="log-h">Menu</h2>
       <button class="icon-btn" id="log-close" type="button" aria-label="Close">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>
       </button>
     </div>
-    <ol class="log-list" id="log-list"></ol>
+    <div class="tabs" role="tablist" aria-label="Menu">
+      <button class="tab" id="tab-log" type="button" role="tab" aria-controls="panel-log" aria-selected="true">So far</button>
+      <button class="tab" id="tab-you" type="button" role="tab" aria-controls="panel-you" aria-selected="false" tabindex="-1">You</button>
+    </div>
+    <div class="log-panel" id="panel-log" role="tabpanel" aria-labelledby="tab-log">
+      <ol class="log-list" id="log-list"></ol>
+    </div>
+    <form class="log-panel you" id="panel-you" role="tabpanel" aria-labelledby="tab-you" hidden novalidate>
+      <div>
+        <label for="you-name">Your name</label>
+        <input class="entry-in" id="you-name" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false">
+      </div>
+      <div>
+        <label for="you-domain">What you look after</label>
+        <input class="entry-in" id="you-domain" type="text" maxlength="40" autocomplete="off" autocapitalize="none">
+      </div>
+      <p class="you-title">Your title: <b>God of <span id="you-title"></span></b></p>
+      <div class="you-actions">
+        <button class="slab slab-bolt" type="submit">Save</button>
+        <span class="you-note" id="you-note" role="status"></span>
+      </div>
+    </form>
+    <div class="menu-foot" id="menu-foot">
+      <button class="text-btn" id="leave" type="button">Leave this episode</button>
+      <p>Back to the title screen. Your place is kept.</p>
+    </div>
   </dialog>
 
   <noscript><p class="noscript">This is an interactive story and needs JavaScript to play.</p></noscript>

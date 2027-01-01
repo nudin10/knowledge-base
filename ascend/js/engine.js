@@ -1,10 +1,12 @@
 // The visual-novel engine: walks the story data, drives the page and the stage,
 // and remembers where the reader got to.
 
+import { EPISODES } from './episodes.js';
+
 const CPS = 58; // typewriter speed, characters per second
 const $ = (id) => document.getElementById(id);
 
-// `ep` is one episode's story module: script.js or script2.js.
+// `ep` is one episode's story module: script.js, script2.js and so on.
 export function createEngine({ stage, prompts, reduced, ep }) {
   const { story, DECREE, TRIAL, CAST, SUMMIT, EP } = ep;
   const KEY = EP.key;
@@ -28,6 +30,7 @@ export function createEngine({ stage, prompts, reduced, ep }) {
   const vars = {}; // what the reader chose this session, for lines that depend on it
   let queue = []; // replies owed to the choice just made
   let queued = false; // the line on screen came from that queue
+  let current = null; // the line on screen, kept so it can be written again if the reader changes their name
 
   const labels = new Map();
   story.forEach((n, i) => {
@@ -80,8 +83,9 @@ export function createEngine({ stage, prompts, reduced, ep }) {
   // Who the reader is, when this episode can be started without asking:
   // a later episode reads the name, field and answers saved by the one before.
   const known = () => {
-    const p = EP.from ? read(EP.from) : null;
-    if (!p || !p.name || !p.domain) return null;
+    // EP.from may list several saves, latest episode first; the first that knows the reader is used.
+    const p = [].concat(EP.from || []).map(read).find((s) => s && s.name && s.domain);
+    if (!p) return null;
     return { name: properName(p.name), domain: p.domain, thing: p.thing || '', v: p.v || {} };
   };
   const reset = () => {
@@ -334,6 +338,7 @@ export function createEngine({ stage, prompts, reduced, ep }) {
     }
     cutin.classList.toggle('on', Boolean(n.cut));
     if (n.fx) stage.fx(n.fx);
+    current = n;
     const text = fmt(n.t);
     logLine(n.s, CAST[n.s].name, text);
     type(text);
@@ -540,21 +545,25 @@ export function createEngine({ stage, prompts, reduced, ep }) {
   };
 
   // ── The loop
+  // A line marked `when` only plays after a particular choice or answer.
+  const passes = (n) => {
+    if (!n.when) return true;
+    const have = vars[n.when[0]] ?? state[n.when[0]] ?? '';
+    return n.when[1] === '*' ? Boolean(have) : have === n.when[1];
+  };
   function run() {
+
     for (;;) {
       if (queue.length) {
+        const q = queue.shift();
+        if (!passes(q)) continue;
         queued = true;
-        return doLine(queue.shift());
+        return doLine(q);
       }
       queued = false;
       const n = story[state.i];
       if (!n) return;
-      if (n.when) {
-        // A line that only plays after a particular choice or answer.
-        const have = vars[n.when[0]] ?? state[n.when[0]] ?? '';
-        const ok = n.when[1] === '*' ? Boolean(have) : have === n.when[1];
-        if (!ok) { state.i++; continue; }
-      }
+      if (!passes(n)) { state.i++; continue; }
       if (n.go) { state.i = labels.get(n.go); continue; }
       if (n.act) return doAct(n);
       if (n.s) return doLine(n);
@@ -588,7 +597,38 @@ export function createEngine({ stage, prompts, reduced, ep }) {
     }
   };
 
+  // The menu button shows on the title screen only once there is a name to change.
+  const knowReader = () => game.toggleAttribute('data-known', Boolean(state.name && state.domain));
+
+  // The reader changes their name or what they look after, from the menu.
+  const rename = (name, domain) => {
+    state.name = properName(name);
+    state.domain = domain;
+    // Every episode's save is the same reader, so each one that exists takes the change.
+    for (const e of EPISODES) {
+      const key = `ascend.v${e.n}`;
+      const s = read(key);
+      if (!s || !s.name) continue;
+      try { localStorage.setItem(key, JSON.stringify({ ...s, name: state.name, domain: state.domain })); } catch { /* private mode */ }
+    }
+    // Then whatever is on screen that says it.
+    if ($('title-hello-name')) $('title-hello-name').textContent = state.name;
+    $('asc-name').textContent = state.name;
+    $('asc-domain').textContent = titleCase(state.domain);
+    fitAsc();
+    if (mode === 'trial') $('decree').textContent = fmt(DECREE);
+    if (current && !dlg.hidden) {
+      fullText = fmt(current.t);
+      $('dlg-sr').textContent = fullText;
+      if (mode === 'typing') finishTyping();
+      else paint(fullText.length);
+    }
+
+    if (mode === 'choice') doChoice(story[state.i]);
+  };
+
   const startAt = (id) => {
+    knowReader();
     show($('title'), false);
     show($('entry'), false);
     screen('play');
@@ -629,6 +669,7 @@ export function createEngine({ stage, prompts, reduced, ep }) {
       hello.hidden = !met;
       if (met) $('title-hello-name').textContent = state.name;
     }
+    knowReader();
     const begin = () => (met ? startAt(EP.start) : openEntry());
     $('begin').addEventListener('click', begin);
     $('continue').addEventListener('click', () => startAt(state.cp));
@@ -718,20 +759,72 @@ export function createEngine({ stage, prompts, reduced, ep }) {
       }
     });
 
-    // ── Backlog
+    // ── Menu: what has been said, who the reader is, and the way out
+    const tabs = [...logDialog.querySelectorAll('[role="tab"]')];
+    const showTab = (id) => {
+      for (const t of tabs) {
+        const on = t.id === id;
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+        $(t.getAttribute('aria-controls')).hidden = !on;
+      }
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => showTab(t.id));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const open = tabs.filter((x) => !x.hidden);
+        const to = open[(open.indexOf(t) + (e.key === 'ArrowRight' ? 1 : open.length - 1)) % open.length];
+        showTab(to.id);
+        to.focus();
+      });
+    });
+    const title = () => { $('you-title').textContent = titleCase(clean($('you-domain').value).replace(/[.!]+$/, '')) || '…'; };
+    $('you-domain').addEventListener('input', title);
+    $('panel-you').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = clean($('you-name').value);
+      const domain = clean($('you-domain').value).replace(/[.!]+$/, '');
+      if (!name) {
+        $('you-note').textContent = 'Even a minor god has a name. Type yours.';
+        return $('you-name').focus();
+      }
+      if (!domain) {
+        $('you-note').textContent = 'Name something you work on, however small.';
+        return $('you-domain').focus();
+      }
+      rename(name, domain);
+      $('you-name').value = state.name;
+      $('you-note').textContent = 'Saved.';
+    });
+    $('leave').addEventListener('click', () => {
+      // The episode is loaded afresh at its title. The save is untouched, so Continue is waiting there.
+      location.href = location.pathname;
+    });
     $('log-open').addEventListener('click', () => {
       const list = $('log-list');
-      if (!list.children.length) {
+      const said = [...list.children].some((li) => !li.classList.contains('log-empty'));
+      if (!said && !list.children.length) {
         const li = document.createElement('li');
         li.className = 'log-empty';
         li.textContent = 'Nothing has been said yet.';
         list.append(li);
-      } else {
+      } else if (said) {
         list.querySelector('.log-empty')?.remove();
       }
+      // Someone we have no name for yet has nothing to change.
+      const named = Boolean(state.name && state.domain);
+      $('tab-you').hidden = !named;
+      $('you-name').value = state.name;
+      $('you-domain').value = state.domain;
+      $('you-note').textContent = '';
+      title();
+      show($('menu-foot'), game.dataset.screen !== 'title');
+      showTab(named && !said ? 'tab-you' : 'tab-log');
       logDialog.showModal();
       list.scrollTop = list.scrollHeight;
     });
+
     $('log-close').addEventListener('click', () => logDialog.close());
     logDialog.addEventListener('click', (e) => { if (e.target === logDialog) logDialog.close(); });
 

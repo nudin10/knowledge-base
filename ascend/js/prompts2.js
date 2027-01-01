@@ -64,5 +64,15 @@ export const prompts = [
     "n": "40",
     "meta": "2027-01-01 · Claude Code (Fable 5.2)",
     "text": "did u spawn hundereds of test browsers lol"
+  },
+  {
+    "n": "A8",
+    "meta": "2027-01-01 · Claude Code → Antigravity (agy) · written by the agent, for her smile",
+    "text": "Look at mnemo-calm.jpg in this folder. Use it as the reference image with your image generation tool. Generate one new image of exactly the same character in exactly the same art style: same face, same long straight silver-white hair with the thin braid at the front, same thin silver diadem with the small crescent, same deep indigo peplos pinned with round silver brooches, same rose-pink sash, same thin silver bangles, same glowing pale rose-pink eyes, same thick black ink outlines and hard cel shading, same plain flat pure green background, same waist-up framing and same size in the frame, portrait 3:4. Do not write code to draw it and do not run any shell commands; only generate the image. Only this changes: she breaks into a broad, delighted smile with her teeth showing and her eyes crinkled nearly shut, chin lifted, as if laughing quietly at something that pleased her. She still holds the rolled scroll against her chest with one hand."
+  },
+  {
+    "n": "A9",
+    "meta": "2027-01-01 · Claude Code → Antigravity (agy) · written by the agent, for the close-up of her eyes",
+    "text": "Use your image generation tool to create one image from the description below. Wide landscape orientation, 16:9. Do not write code to draw it and do not run any shell commands; only generate the image. Then reply with the file name only.\n\nExtreme close-up panel for a stylish video game cut-in. Bold graphic comic-book illustration: thick confident black ink outlines, hard-edged cel shading with large solid black shadow shapes, flat saturated colors, no soft gradients, no photorealism. A very wide, short cinematic strip showing only the eyes, dark arched brows and the bridge of the nose of a woman of about fifty with warm olive-brown skin, straight silver-white hair at her temples, a thin silver diadem with a small crescent just visible on her forehead, and glowing pale rose-pink eyes. She looks straight at the viewer, perfectly calm and certain, one eyebrow very slightly raised. Flat rose-pink background with bold black speed lines streaking sideways. No text, no border, no frame."
   }
 ];
