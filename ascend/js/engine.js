@@ -1,13 +1,13 @@
 // The visual-novel engine: walks the story data, drives the page and the stage,
 // and remembers where the reader got to.
 
-import { story, DECREE, TRIAL_SAY, CAST, SUMMIT } from './script.js';
-
-const KEY = 'ascend.v1';
 const CPS = 58; // typewriter speed, characters per second
 const $ = (id) => document.getElementById(id);
 
-export function createEngine({ stage, prompts, reduced }) {
+// `ep` is one episode's story module: script.js or script2.js.
+export function createEngine({ stage, prompts, reduced, ep }) {
+  const { story, DECREE, TRIAL, CAST, SUMMIT, EP } = ep;
+  const KEY = EP.key;
   const game = $('game');
   const dlg = $('dlg');
   const choices = $('choices');
@@ -15,7 +15,7 @@ export function createEngine({ stage, prompts, reduced }) {
   const actcard = $('actcard');
   const logDialog = $('log');
 
-  const state = { i: 0, name: '', domain: '', thing: '', cp: null };
+  const state = { i: 0, name: '', domain: '', thing: '', made: '', cp: null };
   const used = {}; // one-shot choices already taken this session
   let mode = 'idle'; // typing | line | choice | wait | input | trial | final | scrolls
   let fullText = '';
@@ -59,7 +59,10 @@ export function createEngine({ stage, prompts, reduced }) {
   };
   const fmt = (t) => {
     const thing = state.thing.replace(/[.!?]+$/, '');
+    const made = state.made.replace(/[.!?]+$/, '');
     return t
+      .replaceAll('{made}', made)
+      .replaceAll('{Made}', made.charAt(0).toUpperCase() + made.slice(1))
       .replaceAll('{name}', state.name)
       .replaceAll('{domain}', state.domain)
       .replaceAll('{Domain}', titleCase(state.domain))
@@ -70,8 +73,26 @@ export function createEngine({ stage, prompts, reduced }) {
   const screen = (name) => { game.dataset.screen = name; };
 
   // ── Saving
-  const load = () => {
-    try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
+  const read = (key) => {
+    try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+  };
+  const load = () => read(KEY);
+  // Who the reader is, when this episode can be started without asking:
+  // a later episode reads the name, field and answers saved by the one before.
+  const known = () => {
+    const p = EP.from ? read(EP.from) : null;
+    if (!p || !p.name || !p.domain) return null;
+    return { name: properName(p.name), domain: p.domain, thing: p.thing || '', v: p.v || {} };
+  };
+  const reset = () => {
+    Object.assign(state, { name: '', domain: '', thing: '', made: '', cp: null });
+    for (const k of Object.keys(vars)) delete vars[k];
+    const who = known();
+    if (who) {
+      Object.assign(state, { name: who.name, domain: who.domain, thing: who.thing });
+      Object.assign(vars, who.v);
+    }
+    return Boolean(who);
   };
   const save = () => {
     try { localStorage.setItem(KEY, JSON.stringify({ ...state, v: vars })); } catch { /* private mode: play on without saving */ }
@@ -97,7 +118,15 @@ export function createEngine({ stage, prompts, reduced }) {
       img.addEventListener('error', () => {
         img.dataset.bad = '1';
         if (e === list[0]) el.classList.add('missing');
+        // If this face was already called for, show the resting one in its place.
+        const s = sprites[who];
+        if (s && s.e === e && e !== list[0]) {
+          img.classList.remove('show');
+          faces[list[0]].classList.add('show');
+          s.e = list[0];
+        }
       });
+
       img.src = src(who, e);
       if (img.decode) img.decode().catch(() => {});
       if (e === list[0]) img.classList.add('show');
@@ -148,6 +177,9 @@ export function createEngine({ stage, prompts, reduced }) {
   };
   const enter = (who) => {
     sprites[who].el.classList.add('on');
+  };
+  const leave = (who) => {
+    sprites[who].el.classList.remove('on', 'speaking');
   };
   const clearStage = () => {
     for (const s of Object.values(sprites)) s.el.classList.remove('on', 'speaking');
@@ -281,7 +313,12 @@ export function createEngine({ stage, prompts, reduced }) {
   const doLine = (n) => {
     // Face first, entrance second: someone walking on arrives already wearing
     // the right face, instead of changing it halfway through the walk.
-    setExpr('zeus', n.s === 'zeus' ? n.e || 'calm' : 'calm', n.s === 'zeus');
+    // Whoever is not speaking goes back to their resting face.
+    for (const who of Object.keys(sprites)) {
+      const list = CAST[who].expressions;
+      if (list.length > 1) setExpr(who, who === n.s ? n.e || list[0] : list[0], who === n.s);
+    }
+    (n.exit || []).forEach(leave);
     (n.enter || []).forEach(enter);
     enter(n.s);
     speak(n.s);
@@ -345,6 +382,15 @@ export function createEngine({ stage, prompts, reduced }) {
     });
   };
 
+  // Someone walks off, and the stage holds for a moment before the next line.
+  const doLeave = (n) => {
+    n.leave.forEach(leave);
+    setWork(false);
+    show(dlg, false);
+    lastSpeaker = '';
+    wait(reduced ? 300 : n.wait || 900, next);
+  };
+
   const doTrial = (n) => {
     state.cp = n.id;
     save();
@@ -355,12 +401,12 @@ export function createEngine({ stage, prompts, reduced }) {
     setHud(`Act ${act.act}`, act.title);
     setAlt(n.alt, true);
     $('decree').textContent = fmt(DECREE);
-    $('trial-say-a').textContent = TRIAL_SAY;
-    $('trial-say-b').textContent = TRIAL_SAY;
-    // On a wide screen Zeus stands beside the card; on a narrow one the styles hide him.
-    enter('zeus');
-    setExpr('zeus', 'laugh');
-    speak('zeus');
+    $('trial-say-a').textContent = TRIAL.say;
+    $('trial-say-b').textContent = TRIAL.say;
+    // On a wide screen the teacher stands beside the card; on a narrow one the styles hide them.
+    enter(TRIAL.who);
+    setExpr(TRIAL.who, TRIAL.e);
+    speak(TRIAL.who);
     $('copy-note').textContent = '';
     show($('trial'), true);
     $('trial').scrollTop = 0;
@@ -370,9 +416,9 @@ export function createEngine({ stage, prompts, reduced }) {
   };
   const leaveTrial = (label) => {
     show($('trial'), false);
-    // On a narrow screen the cast was hidden behind the card, so send Zeus
-    // off first and let him walk back on with the next line.
-    if (getComputedStyle(sprites.zeus.el.parentElement).display === 'none') clearStage();
+    // On a narrow screen the cast was hidden behind the card, so send the
+    // teacher off first and let them walk back on with the next line.
+    if (getComputedStyle(sprites[TRIAL.who].el.parentElement).display === 'none') clearStage();
     screen('play');
     state.i = labels.get(label);
     run();
@@ -427,13 +473,14 @@ export function createEngine({ stage, prompts, reduced }) {
     save();
     clearStage();
     screen('asc');
-    stage.fx('gate');
-    stage.setScene('ascend');
+    stage.fx(n.fx || 'gate');
+    stage.setScene(n.scene || 'ascend');
     const asc = $('asc');
+    const work = state[n.work || 'thing'];
     $('asc-name').textContent = state.name;
     $('asc-domain').textContent = titleCase(state.domain);
-    $('asc-thing').textContent = state.thing;
-    show($('asc-work'), Boolean(state.thing));
+    $('asc-thing').textContent = work;
+    show($('asc-work'), Boolean(work));
     wait(reduced ? 500 : 3800, () => {
       show(asc, true);
       fitAsc();
@@ -448,7 +495,7 @@ export function createEngine({ stage, prompts, reduced }) {
       asc.classList.add('out');
       screen('play');
       setHud('After', 'The scrolls');
-      stage.setScene('dawn');
+      stage.setScene(n.after || 'dawn');
       wait(reduced ? 0 : 850, () => {
         asc.classList.remove('on', 'out');
         show(asc, false);
@@ -464,7 +511,7 @@ export function createEngine({ stage, prompts, reduced }) {
     // The 3D stops drawing for the sheet: the dawn sky holds still while the
     // sheet slides over it, and the long list then scrolls on a quiet GPU.
     const covered = dlg.hidden || reduced || fast ? 0 : 900;
-    stage.setScene('dawn');
+    stage.setScene(n.scene || 'dawn');
     if (covered) {
       stage.sleep(true);
       setTimeout(clearStage, covered);
@@ -512,10 +559,12 @@ export function createEngine({ stage, prompts, reduced }) {
       if (n.act) return doAct(n);
       if (n.s) return doLine(n);
       if (n.choice) return doChoice(n);
+      if (n.ascend) return doAscend(n); // before fx: the ending names a stage effect of its own
       if (n.fx) return doFx(n);
+      if (n.leave) return doLeave(n);
       if (n.trial) return doTrial(n);
       if (n.input) return doInput(n);
-      if (n.ascend) return doAscend(n);
+
       if (n.scroll) return doScrolls(n);
       state.i++; // a bare label
     }
@@ -548,8 +597,12 @@ export function createEngine({ stage, prompts, reduced }) {
     if (act) {
       setHud(`Act ${act.act}`, act.title);
       setAlt(act.alt, true);
+      // Landing mid-act (a test jump to a label): put the camera where that act happens.
+      const n = story[state.i];
+      if (!n.act && !n.trial && !n.ascend && !n.scroll) stage.setScene(act.scene, { instant: true });
     }
     run();
+
   };
 
   // ── Title and name entry
@@ -562,20 +615,27 @@ export function createEngine({ stage, prompts, reduced }) {
   };
   const boot = () => {
     const s = load();
+    let met = reset(); // true when an earlier episode already knows the reader
     if (s && s.name && s.cp && labels.has(s.cp)) {
-      Object.assign(state, { name: properName(s.name || ''), domain: s.domain || '', thing: s.thing || '', cp: s.cp });
+      Object.assign(state, { name: properName(s.name || ''), domain: s.domain || '', thing: s.thing || '', made: s.made || '', cp: s.cp });
       Object.assign(vars, s.v || {});
       show($('begin'), false);
       show($('continue'), true);
       show($('restart'), true);
     }
-    $('begin').addEventListener('click', openEntry);
+    // A later episode greets a returning reader by name.
+    const hello = $('title-hello');
+    if (hello) {
+      hello.hidden = !met;
+      if (met) $('title-hello-name').textContent = state.name;
+    }
+    const begin = () => (met ? startAt(EP.start) : openEntry());
+    $('begin').addEventListener('click', begin);
     $('continue').addEventListener('click', () => startAt(state.cp));
     $('restart').addEventListener('click', () => {
       wipe();
-      Object.assign(state, { name: '', domain: '', thing: '', cp: null });
-      for (const k of Object.keys(vars)) delete vars[k];
-      openEntry();
+      met = reset();
+      begin();
     });
 
     const steps = [...document.querySelectorAll('.entry-step')];
@@ -602,7 +662,7 @@ export function createEngine({ stage, prompts, reduced }) {
         return $('in-domain').focus();
       }
       state.domain = v;
-      startAt('act1');
+      startAt(EP.start);
     });
 
     // ── Advancing
@@ -699,10 +759,12 @@ export function createEngine({ stage, prompts, reduced }) {
 
   // ── Dev: jump straight to a point in the story, for screenshots and testing.
   //    ?at=act3&steps=5&choose=1
-  const dev = ({ name, domain, thing, at, steps = 0, choose = 0 }) => {
-    Object.assign(state, { name: properName(name || 'Theo'), domain: domain || 'solar farms', thing: thing || '' });
+  const dev = ({ name, domain, thing, made, at, steps = 0, choose = 0, answers = {} }) => {
+    Object.assign(state, { name: properName(name || 'Theo'), domain: domain || 'solar farms', thing: thing || '', made: made || '' });
+    Object.assign(vars, answers);
     fast = true;
-    startAt(labels.has(at) ? at : 'act1');
+    startAt(labels.has(at) ? at : EP.start);
+
     for (let k = 0; k < steps; k++) {
       if (mode === 'typing' || mode === 'line' || mode === 'wait') advance();
       else if (mode === 'choice') choices.children[Math.min(choose, choices.children.length - 1)].click();

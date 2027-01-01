@@ -19,7 +19,15 @@
 // {name}, {domain} and {thing} are filled in from what the reader typed
 // ({Thing} starts with a capital; {Domain} is set as a title: Solar Farms).
 
+export const EP = {
+  n: 1,
+  key: 'ascend.v1', // where this episode's save lives in the browser
+  start: 'act1',
+  faces: ['zeus-calm', 'talos-idle'], // drawn before the loading screen lifts
+};
+
 export const SUMMIT = 2917; // Mytikas, the top of Olympus, in metres
+
 
 export const story = [
   // ───────────────────────────── Act 1
@@ -211,8 +219,12 @@ export const story = [
   { scroll: true, id: 'scrolls' },
 ];
 
-// What Zeus says beside the trial card.
-export const TRIAL_SAY = "You don't have to prepare for this, and you don't need to read twelve more scrolls first. You already know enough to start. I'll be here when you come back.";
+// Who stands beside the trial card, and what they say.
+export const TRIAL = {
+  who: 'zeus',
+  e: 'laugh',
+  say: "You don't have to prepare for this, and you don't need to read twelve more scrolls first. You already know enough to start. I'll be here when you come back.",
+};
 
 // The first prompt the reader pastes into their own agent.
 export const DECREE =

@@ -1,5 +1,12 @@
 import { createEngine } from './engine.js';
-import { prompts } from './prompts.js';
+import { episodeMenu } from './episodes.js';
+
+// Which episode this page is. Each has its own story and its own prompt log;
+// everything else (engine, stage, styles) is shared.
+const episode = document.documentElement.dataset.episode === '2' ? 2 : 1;
+const [ep, { prompts }] = await Promise.all(
+  episode === 2 ? [import('./script2.js'), import('./prompts2.js')] : [import('./script.js'), import('./prompts.js')],
+);
 
 const q = new URLSearchParams(location.search);
 const devMode = q.has('at') || q.has('dev');
@@ -36,7 +43,7 @@ fill('page'); // this file and the story are here
 // The typefaces and each character's first face start downloading now, alongside the 3D code.
 const type = document.fonts ? [document.fonts.load('900 1em "Big Shoulders Display"'), document.fonts.load('500 1em "Alegreya Sans"')] : [];
 const typeIn = settled(Promise.all(type)).then(() => fill('type'));
-const firstFaces = ['zeus-calm', 'talos-idle'].map((name) => new Promise((done) => {
+const firstFaces = ep.EP.faces.map((name) => new Promise((done) => {
   const img = new Image();
   img.onload = img.onerror = done;
   img.src = 'assets/img/' + name + '.webp';
@@ -48,16 +55,20 @@ const idle = () => {};
 let stage = { ok: false, setScene: idle, fx: idle, resize: idle, setPaused: idle, sleep: idle, ready: Promise.resolve() };
 try {
   const { createStage } = await import('./stage.js');
-  stage = createStage(document.getElementById('stage'), { reduced, ink: q.get('ink') !== '0', onProgress: (f) => fill('paintings', f) });
+  performance.mark('stage-code');
+  stage = createStage(document.getElementById('stage'), { reduced, episode, ink: q.get('ink') !== '0', onProgress: (f) => fill('paintings', f) });
 } catch (err) {
   console.warn('3D stage unavailable:', err);
 }
+performance.mark('stage-built');
 fill('code');
 document.documentElement.classList.toggle('no-webgl', !stage.ok);
 
 if (devMode) window.__stage = stage;
-const engine = createEngine({ stage, prompts, reduced });
+const engine = createEngine({ stage, prompts, reduced, ep });
 engine.boot();
+episodeMenu(document.getElementById('ep-menu'), episode);
+
 
 // Wait for the stage's first frame, the two typefaces and each character's
 // first face. Nothing here can hold the page for ever: after twelve seconds
@@ -66,7 +77,9 @@ Promise.race([
   Promise.all([settled(stage.ready).then(() => fill('paintings')), typeIn, facesIn]),
   new Promise((r) => setTimeout(r, 12000)),
 ]).then(() => {
+  performance.mark('ready');
   document.documentElement.classList.add('ready');
+
   game.inert = false;
   loader.classList.add('done');
   setTimeout(() => { loader.hidden = true; }, reduced ? 0 : 900);
@@ -77,7 +90,11 @@ if (devMode && q.has('at')) {
     name: q.get('name'),
     domain: q.get('domain'),
     thing: q.get('thing'),
+    made: q.get('made'),
+    // ?v=why:make,sundial:asked stands in for answers given in an earlier episode
+    answers: Object.fromEntries((q.get('v') || '').split(',').filter(Boolean).map((p) => p.split(':'))),
     at: q.get('at'),
+
     steps: Number(q.get('steps') || 0),
     choose: Number(q.get('choose') || 0),
   });

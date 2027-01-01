@@ -44,7 +44,10 @@ function noopStage() {
   return { ok: false, setScene: f, fx: f, resize: f, setPaused: f, sleep: f, ready: Promise.resolve() };
 }
 
-export function createStage(canvas, { reduced = false, ink: wantInk = true, onProgress = () => {} } = {}) {
+export function createStage(canvas, { reduced = false, ink: wantInk = true, onProgress = () => {}, episode = 1 } = {}) {
+  // Episode two happens the morning after: daylight on the mountain, and a
+  // second set, the spring, inside it.
+  const day = episode === 2;
   // What has to arrive before the stage is worth showing: each painting, then
   // the first drawn frame (which is also when the shaders get compiled).
   let wanted = 1;
@@ -59,13 +62,42 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
   let drawn = false;
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    // The ink pass draws into its own smoothed buffer and then covers the canvas
+    // with one flat sheet, so smoothing the canvas as well would be paid for twice.
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !wantInk, powerPreference: 'high-performance' });
   } catch (err) {
     return noopStage();
   }
   const small = Math.min(window.innerWidth, window.innerHeight) < 600;
-  // With the ink pass on, lines hide most stair-stepping, so 1.5 is plenty.
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, wantInk ? 1.5 : small ? 1.75 : 2));
+  // How finely to draw. The cost of a frame rises with every pixel, so there is a
+  // ceiling on the pixel count as well as on the density: a laptop is drawn as
+  // before, and a large monitor gets a picture of about the same size, scaled up,
+  // instead of one with three times the pixels. `quality` is lowered further on a
+  // device that still cannot keep up. That is remembered for this tab only, so the
+  // next episode starts from it but one bad afternoon does not follow the reader.
+  const BUDGET = 3.4e6;
+  const GFX = 'ascend.gfx';
+  let quality = 1;
+  let inkAllowed = true;
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(GFX) || 'null');
+    if (kept) {
+      quality = Math.min(1, Math.max(0.5, Number(kept.q) || 1));
+      inkAllowed = kept.ink !== false;
+    }
+  } catch (err) { /* private mode, or nothing kept */ }
+  const keepGfx = () => {
+    try {
+      sessionStorage.setItem(GFX, JSON.stringify({ q: quality, ink: Boolean(inkPass) }));
+    } catch (err) { /* not kept; it will be found again next time */ }
+  };
+  const pixelRatio = () => {
+    const w = canvas.clientWidth || window.innerWidth;
+    const h = canvas.clientHeight || window.innerHeight;
+    const densest = Math.min(window.devicePixelRatio || 1, wantInk ? 1.5 : small ? 1.75 : 2);
+    return Math.max(0.5, Math.min(densest, Math.sqrt(BUDGET / (w * h))) * quality);
+  };
+  renderer.setPixelRatio(pixelRatio());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
@@ -102,16 +134,18 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
   const flameGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   const flameTime = { value: 0 };
   const bufferPass = { value: 0 }; // 1 while the ink pass is drawing its buffer
-  const flame = (seed) => {
+  const FIRE = { rim: 0xff9a1f, body: C.bolt, core: C.boltHot };
+  const ROSE_FIRE = { rim: 0xc93a7c, body: 0xff8db4, core: 0xffe6ef }; // the spring's lamps burn in Mnemosyne's colour
+  const flame = (seed, pal = FIRE) => {
     const mat = new THREE.ShaderMaterial({
       uniforms: {
         uTime: flameTime,
         uBuffer: bufferPass,
         uSeed: { value: seed },
         uInk: { value: new THREE.Color(C.ink) },
-        uRim: { value: new THREE.Color(0xff9a1f) },
-        uBody: { value: new THREE.Color(C.bolt) },
-        uCore: { value: new THREE.Color(C.boltHot) },
+        uRim: { value: new THREE.Color(pal.rim) },
+        uBody: { value: new THREE.Color(pal.body) },
+        uCore: { value: new THREE.Color(pal.core) },
       },
       fog: false,
       vertexShader: /* glsl */ `
@@ -209,11 +243,16 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     top: { value: new THREE.Color(C.skyTop) },
     mid: { value: new THREE.Color(C.skyMid) },
     low: { value: new THREE.Color(C.skyLow) },
-    dawnTop: { value: new THREE.Color(0x2a1d8f) },
-    dawnMid: { value: new THREE.Color(0xff9d3c) },
-    dawnLow: { value: new THREE.Color(0xffe03a) },
-    dawn: { value: 0 },
+    dawnTop: { value: new THREE.Color(day ? 0x3a2bb0 : 0x2a1d8f) },
+    dawnMid: { value: new THREE.Color(day ? 0xe8799f : 0xff9d3c) },
+    dawnLow: { value: new THREE.Color(day ? 0xffd9a6 : 0xffe03a) },
+    dawn: { value: day ? 1 : 0 },
   };
+  // What the fog, the cloud sea and the paintings turn toward as `dawn` rises:
+  // gold for episode one's sunrise, rose for episode two's morning.
+  const DAWN_FOG = new THREE.Color(day ? 0xe58aa6 : 0xffb347);
+  const DAWN_CLOUD = new THREE.Color(day ? 0xf7b7c9 : 0xffd36b);
+  const DAWN_PAINT = day ? [0.75, 0.32, -0.3] : [1.1, 0.5, -0.7];
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(600, 24, 16),
     new THREE.ShaderMaterial({
@@ -254,7 +293,9 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xf4efff, size: 2, sizeAttenuation: false, fog: false })));
+    const stars = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xf4efff, size: 2, sizeAttenuation: false, fog: false }));
+    stars.visible = !day;
+    scene.add(stars);
   }
 
   // Nudge shared vertices by the same amount so low-poly rock stays watertight.
@@ -341,7 +382,9 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     return g;
   };
   const flames = [];
-  const brazier = () => {
+  // `own` gives the brazier a light of its own. The mountain's fires share two
+  // between them instead (see fireLights).
+  const brazier = (pal = FIRE, own = false) => {
     const g = new THREE.Group();
     // A tripod: three splayed iron legs, a brace ring, and a shallow bowl with a rim.
     for (let i = 0; i < 3; i++) {
@@ -358,13 +401,17 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     ], 9)), M.marbleShade), 1.08);
     bowl.position.y = 1.92;
     const seed = flames.length * 1.7 + 0.4;
-    const fire = flame(seed);
+    const fire = flame(seed, pal);
     fire.scale.set(2, 3.1, 1);
     fire.position.y = 2.32;
-    const light = new THREE.PointLight(C.bolt, 26, 26, 1.8);
-    light.position.y = 3.2;
-    g.add(brace, bowl, fire, light);
-    flames.push({ light, seed });
+    g.add(brace, bowl, fire);
+    let light = null;
+    if (own) {
+      light = new THREE.PointLight(pal.body, 26, 26, 1.8);
+      light.position.y = 3.2;
+      g.add(light);
+    }
+    flames.push({ light, seed, at: g });
     return g;
   };
   // A triangular gable: a three-sided prism turned to face the camera.
@@ -472,8 +519,8 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     const gz = Math.floor(i / GRID);
     colHome.push([(gx - (GRID - 1) / 2) * STEP, (gz - (GRID - 1) / 2) * STEP - 3]);
   }
-  const tower = new THREE.Group();
-  {
+  const makeTower = () => {
+    const tower = new THREE.Group();
     const shaft = ink(new THREE.Mesh(flat(new THREE.CylinderGeometry(1.1, 1.8, 10, 8)), M.marble), 1.06);
     shaft.position.y = 5;
     const lamp = new THREE.Mesh(flat(new THREE.CylinderGeometry(1.2, 1.2, 1.7, 8)), M.flame);
@@ -491,8 +538,10 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     pivot.add(beam);
     tower.add(shaft, lamp, hat, pivot);
     tower.userData.pivot = pivot;
-    tower.position.set(15.6, 0, 3);
-  }
+    return tower;
+  };
+  const tower = makeTower();
+  tower.position.set(15.6, 0, 3);
   temple.add(cols, colInk, tower);
   temple.visible = false;
   L3.add(temple);
@@ -517,6 +566,100 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
   shrine.position.set(0, 0, -3);
   shrine.visible = false;
   L3.add(shrine);
+
+  // Episode two, on the same plot: the lighthouse Talos adds to the shrine, the
+  // seal that is set around it, and the light of Mnemosyne putting it back.
+  let beacon = null;
+  let sealRing = null;
+  let sealMark = null;
+  let mend = null;
+  let sweep = null;
+  let guess = null;
+  let echo = null;
+  const PLOT_Z = 8; // in episode two the shrine stands forward, clear of the ledge above
+  if (day) {
+    beacon = makeTower();
+    beacon.position.set(0, 0, PLOT_Z);
+    beacon.scale.set(1.3, 0.01, 1.3);
+    beacon.visible = false;
+    const roseMat = new THREE.MeshBasicMaterial({ color: 0xff6fa3, side: THREE.DoubleSide, fog: false });
+    sealRing = new THREE.Mesh(new THREE.RingGeometry(7.6, 8.5, 9), roseMat);
+    sealRing.rotation.x = -Math.PI / 2;
+    sealRing.position.set(0, 0.1, PLOT_Z);
+    sealRing.visible = false;
+    mend = new THREE.PointLight(0xff8db4, 0, 60, 1.4);
+    mend.position.set(0, 9, PLOT_Z + 6);
+    // The same seal, small, pressed into the gable like wax.
+    sealMark = new THREE.Mesh(new THREE.CircleGeometry(0.95, 9), roseMat);
+    sealMark.position.set(0, 1.25 * 6.1, PLOT_Z + 1.25 * 2.9 + 0.08);
+    sealMark.visible = false;
+    // A second ring, seen only while Talos goes back to the seal: it drops from the
+    // lantern to the ground and takes the lighthouse down with it.
+    sweep = new THREE.Mesh(sealRing.geometry, roseMat);
+    sweep.rotation.x = -Math.PI / 2;
+    sweep.position.set(0, 0.1, PLOT_Z);
+    sweep.visible = false;
+
+    // What Talos builds from the tablet alone when nothing was sealed. Near enough to
+    // be the same shrine and plainly not it: seven columns, each a little shorter
+    // than the last, and a roof that follows them downhill.
+    guess = new THREE.Group();
+    guess.userData.parts = [];
+    const part = (obj, at) => {
+      obj.userData.at = at;
+      obj.userData.y = obj.position.y;
+      obj.visible = false;
+      guess.userData.parts.push(obj);
+      guess.add(obj);
+    };
+    const gFloor = ink(new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.5, 5), M.marbleShade), 1.04);
+    gFloor.position.y = 0.25;
+    part(gFloor, 0);
+    for (let i = 0; i < 7; i++) {
+      const c = column(4.0 - i * 0.13, 0.3);
+      c.position.set(-3.6 + i * 1.2, 0.5, 2);
+      part(c, 260 + i * 190);
+    }
+    const LEAN = -0.108;
+    const gBeam = ink(new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.5, 5.6), M.marble), 1.04);
+    gBeam.position.set(0, 4.36, 0);
+    gBeam.rotation.z = LEAN;
+    part(gBeam, 1700);
+    const gTop = pediment(9.6, 2.2, 5.8, M.rock);
+    gTop.position.set(0.1, 4.62 + gTop.userData.rise, 0);
+    gTop.rotation.z = LEAN * 1.25;
+    part(gTop, 1980);
+    guess.scale.setScalar(1.25);
+    guess.position.set(0, 0, PLOT_Z);
+    guess.visible = false;
+
+    // The tablet's twin. Mnemosyne sets it beside the work, so Talos reads it here
+    // and never has to go down to the spring.
+    echo = new THREE.Group();
+    const eBase = ink(box(2.3, 0.5, 1.1, M.marbleShade), 1.04);
+    eBase.position.y = 0.25;
+    const eSlab = ink(box(1.7, 2.5, 0.32, toon(0x2a2090)), 1.05);
+    eSlab.position.y = 1.75;
+    const eCap = pediment(2.0, 0.45, 0.4, M.marbleShade);
+    eCap.position.y = 3.0 + eCap.userData.rise;
+    echo.add(eBase, eSlab, eCap);
+    const eLine = new THREE.BoxGeometry(1, 0.1, 0.05).translate(0.5, 0, 0);
+    for (const [w, y] of [[1.2, 0.8], [0.75, 0.55], [1.25, 0.15], [0.95, -0.1], [1.15, -0.5], [0.6, -0.75]]) {
+      const m = new THREE.Mesh(eLine, M.flame);
+      m.position.set(-0.64, 1.75 + y, 0.18);
+      m.scale.x = w;
+      echo.add(m);
+    }
+    const eRing = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.8, 9), roseMat);
+    eRing.rotation.x = -Math.PI / 2;
+    eRing.position.y = 0.06;
+    echo.add(eRing);
+    echo.position.set(4.9, 0, PLOT_Z + 5.2);
+    echo.rotation.y = -0.95;
+    echo.scale.setScalar(1.3);
+    echo.visible = false;
+    L3.add(beacon, sealRing, sealMark, sweep, guess, echo, mend);
+  }
 
   // Ledge 4: near the summit. The shrine again, and the untested sundial.
   const L4 = ledge(3, 11, 7, 6); // shallow, so it clears the temple below
@@ -643,6 +786,202 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
   };
   for (const l of [sea, ceiling]) layCloud(l, 0);
 
+  // ── Episode two's second set: the spring of memory, in a cavern inside the
+  // mountain. It is built far below everything else and the camera cuts to it.
+  const CAVE_Y = -400;
+  const POOL_Z = -12;
+  const WALL_Z = -30;
+  const cave = day ? buildCave() : null;
+  function buildCave() {
+    const g = new THREE.Group();
+    g.position.y = CAVE_Y;
+    g.visible = false;
+    scene.add(g);
+    const r = rng(91);
+
+    // The dark all round: the inside of a drum, so nothing outside shows.
+    const drumMat = new THREE.MeshBasicMaterial({ color: 0x0d0830, side: THREE.BackSide, fog: false });
+    drumMat.userData.g = 'flat';
+    place(g, new THREE.Mesh(new THREE.CylinderGeometry(130, 130, 200, 14, 1), drumMat), 0, 60, 0);
+    place(g, new THREE.Mesh(flat(new THREE.CylinderGeometry(80, 80, 1, 11)), M.rockDark), 0, -0.5, 0);
+
+    // Rock standing round the sides and back, and hanging from the roof.
+    for (let i = 0; i < 20; i++) {
+      const a = Math.PI * (1.04 + 0.92 * (i / 19)); // left, round the back, to the right
+      const R = 40 + r() * 16;
+      const h = 44 + r() * 50;
+      const crag = new THREE.Mesh(flat(crumple(new THREE.ConeGeometry(9 + r() * 10, h, 6, 3), 4, 300 + i)), r() > 0.5 ? M.rock : M.rockDark);
+      place(g, crag, Math.cos(a) * R * 1.15, h / 2 - 5, -14 + Math.sin(a) * R * 0.75, r() * 3);
+    }
+    for (let i = 0; i < 26; i++) {
+      const h = 11 + r() * 17;
+      const x = (8 + r() * 26) * (i % 2 ? 1 : -1);
+      const fang = new THREE.Mesh(flat(crumple(new THREE.ConeGeometry(1.3 + r() * 1.9, h, 5, 2), 0.7, 400 + i)), i % 3 ? M.rockDark : M.rock);
+      fang.rotation.x = Math.PI;
+      place(g, fang, x, 31 - h / 2, -27 + r() * 31);
+      fang.rotation.y = r() * 3;
+    }
+
+    // The spring: a round pool with a stone rim, lit from inside.
+    const waterMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: flameTime,
+        uDeep: { value: new THREE.Color(0x1a1266) },
+        uMid: { value: new THREE.Color(0xe0588f) },
+        uHot: { value: new THREE.Color(0xffdbe8) },
+      },
+      fog: false,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: /* glsl */ `
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform vec3 uDeep, uMid, uHot;
+        void main() {
+          // Rings spreading from where the water rises, redrawn eight times a second.
+          vec2 p = vUv - 0.5;
+          float d = length(p) * 2.0;
+          float t = floor(uTime * 8.0) / 8.0;
+          float a = atan(p.y, p.x);
+          float ring = sin(d * 19.0 - t * 2.2 + sin(a * 3.0 + t * 0.7) * 0.5);
+          vec3 col = uDeep;
+          if (ring > 0.62) col = uMid;
+          if (ring > 0.95 && d < 0.8) col = uHot;
+          if (d < 0.13 + 0.02 * sin(t * 5.0)) col = uHot;
+          gl_FragColor = vec4(col, 1.0);
+          #include <colorspace_fragment>
+        }`,
+    });
+    waterMat.userData.g = 'flat';
+    const water = new THREE.Mesh(new THREE.CircleGeometry(8.6, 30), waterMat);
+    water.rotation.x = -Math.PI / 2;
+    place(g, water, 0, 0.16, POOL_Z);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const stone = ink(box(3.5, 0.78 + (i % 3) * 0.1, 1.5, i % 2 ? M.marble : M.marbleShade), 1.05);
+      place(g, stone, Math.cos(a) * 9.1, 0.38, POOL_Z + Math.sin(a) * 9.1, Math.PI / 2 - a);
+    }
+    const poolLight = new THREE.PointLight(0xff8db4, 46, 60, 1.5);
+    place(g, poolLight, 0, 4, POOL_Z);
+    // A shaft of light standing in the pool, so the eye goes to it.
+    const shaftMat = new THREE.MeshBasicMaterial({ color: 0xff8db4, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
+    const shaft = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 60).translate(0, 30, 0), shaftMat);
+    const shaftCore = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 60).translate(0, 30, 0), shaftMat);
+    place(g, shaft, 0, 0.2, POOL_Z);
+    place(g, shaftCore, 0, 0.2, POOL_Z + 0.05);
+
+    // The archive: a wall of shelves behind the pool, every pigeonhole full of scrolls.
+    const BAYS = 12;
+    const ROWS = 15;
+    const BAY_W = 5.6;
+    const ROW_H = 2.5;
+    const W = BAYS * BAY_W;
+    place(g, box(W + 2, ROWS * ROW_H + 2, 0.5, M.iron), 0, (ROWS * ROW_H) / 2, WALL_Z - 1);
+    for (let k = 0; k <= ROWS; k++) place(g, box(W + 1.2, 0.3, 1.9, M.marbleShade), 0, k * ROW_H + 0.15, WALL_Z);
+    for (let k = 0; k <= BAYS; k++) place(g, box(0.42, ROWS * ROW_H, 2, M.marble), -W / 2 + k * BAY_W, (ROWS * ROW_H) / 2, WALL_Z + 0.05);
+    const PER = 5; // scrolls side by side in one pigeonhole
+    const MINE = { bay: 6, row: 5, slot: 2 }; // the pigeonhole kept empty for the reader
+    const scrollGeo = flat(new THREE.CylinderGeometry(0.44, 0.44, 1.7, 9)).rotateX(Math.PI / 2);
+    const scrolls = new THREE.InstancedMesh(scrollGeo, toon(0xffffff), BAYS * ROWS * PER * 2);
+    // Kept dim, so the wall sits back behind the pool and the people in front of it.
+    const tints = [0x8f84e6, 0x8f84e6, 0x7d72d8, 0x7d72d8, 0x6a5fcb, 0xa79bea, 0xc9c0ff, 0xd9709b];
+    const tint = new THREE.Color();
+    let n = 0;
+    for (let b = 0; b < BAYS; b++) for (let row = 0; row < ROWS; row++) {
+      const own = b === MINE.bay && row === MINE.row;
+      for (let layer = 0; layer < 2; layer++) for (let s = 0; s < PER - layer; s++) {
+        if (own || r() < (layer ? 0.55 : 0.1)) continue;
+        dummy.position.set(-W / 2 + b * BAY_W + 0.95 + s * 0.93 + layer * 0.46, row * ROW_H + 0.75 + layer * 0.8, WALL_Z + 0.25 + r() * 0.3);
+        dummy.rotation.set(0, 0, r() * 2);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        scrolls.setMatrixAt(n, dummy.matrix);
+        scrolls.setColorAt(n, tint.setHex(tints[Math.floor(r() * tints.length)]));
+        n++;
+      }
+    }
+    scrolls.count = n;
+    scrolls.frustumCulled = false;
+    g.add(scrolls);
+    // The reader's own scroll: lit, and set in its place at the end.
+    const mine = new THREE.Group();
+    const mineScroll = new THREE.Mesh(scrollGeo, M.flame);
+    mineScroll.scale.setScalar(1.25);
+    const halo = new THREE.Mesh(
+      new THREE.CircleGeometry(2.6, 20),
+      new THREE.MeshBasicMaterial({ color: C.bolt, transparent: true, opacity: 0.55, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }),
+    );
+    halo.position.z = 1;
+    const mineLight = new THREE.PointLight(C.bolt, 0, 34, 1.5);
+    mineLight.position.z = 3;
+    mine.add(mineScroll, halo, mineLight);
+    mine.visible = false;
+    place(g, mine, -W / 2 + MINE.bay * BAY_W + 0.95 + MINE.slot * 0.93, MINE.row * ROW_H + 0.85, WALL_Z + 0.5);
+
+    // Two great columns and two lamps to frame it.
+    for (const x of [-15.5, 15.5]) place(g, column(22, 1.25), x, 0, -21);
+    place(g, brazier(ROSE_FIRE, true), -10.5, 0, -2.6);
+    place(g, brazier(ROSE_FIRE, true), 10.5, 0, -2.6);
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) {
+      place(g, box(2.5, 0.07, 1.9, (i + j) % 2 ? M.paveA : M.paveB), -5.2 + i * 2.6, 0.035, 2.2 + j * 2);
+    }
+
+    // The tablet, on its plinth across the pool, in front of the shelves.
+    const TAB_Z = -24.6;
+    const TAB_Y = 1.7; // the top of the plinth
+    place(g, ink(box(6.4, 0.5, 3.6, M.marbleShade), 1.03), 0, 0.25, TAB_Z);
+    place(g, ink(box(4.8, TAB_Y - 0.5, 2.6, M.marble), 1.04), 0, 0.5 + (TAB_Y - 0.5) / 2, TAB_Z);
+    // Dark stone, so what is carved on it shows as light.
+    const slate = toon(0x2a2090);
+    const slab = new THREE.Group();
+    slab.add(ink(box(3.4, 4.6, 0.5, slate), 1.04));
+    const cap = pediment(3.9, 0.8, 0.62, M.marbleShade);
+    cap.position.y = 2.3 + cap.userData.rise;
+    slab.add(cap);
+    place(g, slab, 0, TAB_Y + 2.3, TAB_Z);
+    // What is carved on it: three entries of two lines each, cut from the left.
+    const lineGeo = new THREE.BoxGeometry(1, 0.17, 0.08).translate(0.5, 0, 0);
+    const lines = [[2.4, 1.55], [1.5, 1.1], [2.5, 0.3], [1.9, -0.15], [2.3, -0.95], [1.2, -1.4]].map(([w, y]) => {
+      const m = new THREE.Mesh(lineGeo, M.flame);
+      m.position.set(-1.28, y, 0.27);
+      m.scale.x = 0.001;
+      m.visible = false;
+      m.userData.w = w;
+      slab.add(m);
+      return m;
+    });
+    // "Carve everything": a slab that keeps coming up out of the plinth.
+    const LONG_H = 44;
+    const long = new THREE.Group();
+    long.add(new THREE.Mesh(new THREE.BoxGeometry(3.4, LONG_H, 0.5).translate(0, LONG_H / 2, 0), slate));
+    const longLines = new THREE.InstancedMesh(lineGeo, M.flame, 100);
+    for (let i = 0; i < 100; i++) {
+      dummy.position.set(-1.28, 0.7 + i * 0.43, 0.27);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1.1 + r() * 1.45, 1, 1);
+      dummy.updateMatrix();
+      longLines.setMatrixAt(i, dummy.matrix);
+    }
+    long.add(longLines);
+    long.visible = false;
+    place(g, long, 0, TAB_Y - LONG_H, TAB_Z);
+    // The band of light that runs down the tablet while Talos reads it.
+    const scan = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.7, 0.7),
+      new THREE.MeshBasicMaterial({ color: C.bronze, transparent: true, opacity: 0.85, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }),
+    );
+    scan.visible = false;
+    place(g, scan, 0, TAB_Y + 2.3, TAB_Z + 0.34);
+    // The twin Mnemosyne draws off the tablet: a rose copy that lifts away and goes up to the mountain.
+    const twin = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.7, 4.9),
+      new THREE.MeshBasicMaterial({ color: 0xff6fa3, transparent: true, opacity: 0, depthWrite: false, fog: false }),
+    );
+    twin.visible = false;
+    place(g, twin, 0, TAB_Y + 2.3, TAB_Z + 0.38);
+
+    return { g, poolLight, shaftMat, slab, lines, long, LONG_H, TAB_Y, scan, twin, mine, mineLight, halo };
+  }
+
   // ── Lightning: a jagged ribbon built fresh for every strike.
   const boltMat = new THREE.MeshBasicMaterial({ color: C.boltHot, side: THREE.DoubleSide, fog: false });
   boltMat.userData.g = 'skip';
@@ -668,6 +1007,7 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     return tris;
   };
   const buildBolt = (cx, top, bottom, z, width) => {
+    busy(1200);
     const r = rng(boltSeed++ * 977);
     const v = forkPath(r, 0, top, bottom, width, 9);
     const mid = top + (bottom - top) * (0.3 + r() * 0.3);
@@ -708,6 +1048,16 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     l5: () => ({ p: [0, LEDGE_Y[4] + 3.4, LEDGE_Z[4] + (portrait() ? 27 : 19)], t: [0, LEDGE_Y[4] + 5.4, LEDGE_Z[4] - 4] }),
     temple: () => ({ p: [portrait() ? 5 : -14, LEDGE_Y[2] + 21, LEDGE_Z[2] + (portrait() ? 62 : 38)], t: [portrait() ? 4.5 : 1, LEDGE_Y[2] + 2, LEDGE_Z[2] - 2] }),
     ascend: () => ({ p: [0, CEILING_Y + 34, 10], t: [0, CEILING_Y + 46, -90] }),
+    // Episode two
+    // From the left and a little above, so the lighthouse stands against the sky and not the mountain.
+    // On an upright phone the speaker fills the lower half, so the camera looks
+    // down a little and the shrine (and, below, the tablet) sits above their head.
+    shrine: () => ({ p: [LEDGE_X[2] - (portrait() ? 17 : 14), LEDGE_Y[2] + 7.5, LEDGE_Z[2] + PLOT_Z + (portrait() ? 30 : 18)], t: [LEDGE_X[2] + 2.5, LEDGE_Y[2] + (portrait() ? 0.5 : 6.6), LEDGE_Z[2] + PLOT_Z] }),
+
+    spring: () => ({ p: [0, CAVE_Y + 11, portrait() ? 30 : 18], t: [0, CAVE_Y + 3, -16] }),
+    tablet: () => ({ p: [0, CAVE_Y + 5.4, portrait() ? -5 : -7.5], t: [0, CAVE_Y + (portrait() ? -1.2 : 4.9), -24.6] }),
+
+    archive: () => ({ p: [0, CAVE_Y + 12, portrait() ? 38 : 26], t: [0, CAVE_Y + 12, WALL_Z] }),
   };
   function ledgeShot(i, side) {
     const x = LEDGE_X[i];
@@ -735,7 +1085,7 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
   let shrineAnim = null;
   let gateOpen = 0;
   let gateGoal = 0;
-  let dawnGoal = 0;
+  let dawnGoal = day ? 1 : 0;
   const layColumns = (now) => {
     let busy = false;
     for (let i = 0; i < GRID * GRID; i++) {
@@ -766,6 +1116,7 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
   };
 
   const fx = (name) => {
+    busy(9000); // whatever this sets going is drawn at the full rate
     const now = performance.now();
     if (name === 'bolt') strike(true);
     if (name === 'temple400') {
@@ -800,12 +1151,119 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
       moveTo('l3', 1600);
     }
     if (name === 'gate') gateGoal = 1;
+    if (!day) return;
+
+    // Episode two. On the building plot:
+    if (name === 'lighthouse') {
+      beaconBuilt++;
+      beacon.visible = true;
+      // It comes up through the shrine's roof, and the second one is taller.
+      beaconAnim = { t0: now + (reduced ? -1e5 : 450), from: 0.01, to: beaconBuilt > 1 ? 1.55 : 1.05, ms: 900 };
+    }
+    if (name === 'rebuild') {
+      // Nothing was sealed. The lighthouse and what is left of the shrine come down,
+      // and Talos puts up its best guess, one piece at a time.
+      beaconAnim = { t0: now + (reduced ? -1e5 : 150), from: beacon.scale.y, to: 0.01, ms: 420, hide: true };
+      fallT = reduced ? now - 1e5 : now + 150;
+      guessT = reduced ? now - 1e5 : now + 850;
+    }
+    if (name === 'restore') {
+      // Mnemosyne puts the real one back from memory.
+      if (beacon.visible) beaconAnim = { t0: now, from: beacon.scale.y, to: 0.01, ms: 300, hide: true };
+      fixT = reduced ? now - 1e5 : now + 200;
+      mendT = now;
+    }
+    if (name === 'revert') {
+      // Back to the seal: quick and exact, and the shrine itself never moves.
+      revertFrom = beacon.visible ? beacon.scale.y : 0.01;
+      revertTop = beacon.visible ? new THREE.Box3().setFromObject(beacon).max.y - beacon.getWorldPosition(new THREE.Vector3()).y : 0;
+      beaconAnim = null;
+      sweep.visible = !reduced && beacon.visible;
+      revertT = reduced ? now - 1e5 : now;
+    }
+    if (name === 'seal') {
+      sealRing.visible = true;
+      sealAnim = { t0: reduced ? now - 1e5 : now };
+    }
+    // At the spring:
+    if (name === 'tablet') {
+      cave.long.visible = false;
+      cave.slab.visible = true;
+      carveT = reduced ? now - 1e5 : now + 350;
+      for (const l of cave.lines) l.visible = true;
+      moveTo('tablet', 900);
+    }
+    if (name === 'tabletlong') {
+      cave.slab.visible = false;
+      cave.long.visible = true;
+      longT = reduced ? now - 1e5 : now;
+    }
+    if (name === 'read') scanT = reduced ? -1 : now;
+    if (name === 'bind') bindT = reduced ? -1 : now;
+    if (name === 'entry') {
+      cave.mine.visible = true;
+      mineT = reduced ? now - 1e5 : now + 1500;
+    }
+  };
+  let beaconBuilt = 0;
+  let beaconAnim = null;
+  let sealAnim = null;
+  let mendT = -1;
+  let fallT = -1;
+  let guessT = -1;
+  let fixT = -1;
+  let revertT = -1;
+  let revertFrom = 0.01;
+  let revertTop = 0;
+  let carveT = -1;
+  let longT = -1;
+  let scanT = -1;
+  let bindT = -1;
+  let mineT = -1;
+  let inCave = false;
+  const isCave = (name) => name === 'spring' || name === 'tablet' || name === 'archive';
+  // The cut between the mountain and the spring: everything of the other place
+  // is put away, and the picture comes back up out of the dark.
+  const goUnder = (v) => {
+    inCave = v;
+    cave.g.visible = v;
+    world.visible = sky.visible = sea.mesh.visible = ceiling.mesh.visible = !v;
+    for (const s of painted) s.m.visible = !v;
+    boltMesh.visible = false;
+    scene.fog.near = v ? 34 : 50;
+    scene.fog.far = v ? 120 : 260;
+    moon.intensity = v ? 1.5 : 2.6;
+    rim.intensity = v ? 0.35 : 1.1;
+    if (reduced) return;
+    canvas.style.transition = 'none';
+    canvas.style.opacity = '0';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      canvas.style.transition = 'opacity 0.7s linear';
+      canvas.style.opacity = '1';
+    }));
   };
 
   const setScene = (name, { instant = false } = {}) => {
     if (name === current && !instant) return;
     const climbing = /^l\d$/.test(name) && /^(l\d|title|temple)$/.test(current || 'title');
     current = name;
+    busy(3000);
+    if (cave && isCave(name) !== inCave) {
+      goUnder(isCave(name));
+      instant = true; // a cut, not a flight through the rock
+    }
+    if (echo) echo.visible = name === 'shrine';
+    if (name === 'shrine') {
+      temple.visible = false;
+      templeAnim = shrineAnim = null;
+      shrine.visible = true;
+      shrine.scale.setScalar(1.25);
+
+      shrine.position.set(0, 0, PLOT_Z);
+      if (guess) guess.visible = false;
+      fallT = guessT = fixT = revertT = -1;
+
+    }
     if (name === 'l3') {
       temple.visible = shrine.visible = false;
       templeAnim = shrineAnim = null;
@@ -822,7 +1280,7 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
       moveTo('ascend', 0);
       return;
     }
-    dawnGoal = 0;
+    dawnGoal = day ? 1 : 0;
     gateGoal = 0;
     moveTo(name, instant ? 0 : climbing ? 2600 : 1400);
   };
@@ -833,12 +1291,14 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     window.addEventListener('pointermove', (e) => {
       par.gx = (e.clientX / window.innerWidth - 0.5) * 2;
       par.gy = (e.clientY / window.innerHeight - 0.5) * 2;
+      busy(1500);
     }, { passive: true });
   }
 
   const resize = () => {
     const w = canvas.clientWidth || window.innerWidth;
     const h = canvas.clientHeight || window.innerHeight;
+    renderer.setPixelRatio(pixelRatio());
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = w / h < 0.8 ? 58 : 46;
@@ -857,30 +1317,106 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
   let hullsOn = true;
   let seen = 0;
   let slow = 0;
-  let eased = false;
-  const watchSpeed = (now) => {
+  // `due` is how long the frame was meant to take. A frame that took well over
+  // that is a slow one; when most of a run of frames are slow, draw a fifth fewer
+  // pixels, twice if need be, and after that go without the ink pass.
+  let watchFrom = 0;
+  const watchSpeed = (now, due) => {
     const dt = now - lastNow;
     lastNow = now;
-    if (!inkPass || dt <= 0 || dt > 1500) return; // first frame, or the tab was away
+    if (dt <= 0 || dt > 1500) return; // first frame, or the tab was away
+    // The first seconds are shader compiling and pictures arriving, which says
+    // nothing about how the device will keep up afterwards.
+    if (!watchFrom) watchFrom = now + 4000;
+    if (now < watchFrom) return;
     seen++;
-    if (dt > 34) slow++;
-    if (seen < 90) return;
-    if (slow > 54) {
-      if (!eased && renderer.getPixelRatio() > 1) {
-        eased = true;
-        renderer.setPixelRatio(1);
+    if (dt > due * 1.7) slow++;
+    if (seen < 50) return;
+    if (slow > 30 && (inkPass || quality > 0.6)) {
+      if (quality > 0.7) {
+        quality *= 0.8;
         resize();
       } else {
         inkPass = null;
       }
+      keepGfx();
     }
     seen = 0;
     slow = 0;
   };
+
+  // Only the two fires nearest the camera light the stone. Every lit surface pays
+  // for every light in the scene at every pixel, and a fire's light reaches a
+  // ledge's width, so the other four were work for light that nobody could see.
+  const fireLights = [0, 1].map(() => {
+    const l = new THREE.PointLight(FIRE.body, 0, 26, 1.8);
+    l.userData.k = 0;
+    world.add(l);
+    return l;
+  });
+  let firePos = null;
+  const lightFires = (t) => {
+    if (!firePos) {
+      world.updateMatrixWorld(true);
+      firePos = flames.filter((f) => !f.light).map((f) => {
+        const p = f.at.getWorldPosition(new THREE.Vector3());
+        p.y += 3.2 * f.at.getWorldScale(new THREE.Vector3()).y;
+        return { seed: f.seed, p, d: 0 };
+      });
+    }
+    let a = null;
+    let b = null;
+    for (const f of firePos) {
+      f.d = f.p.distanceToSquared(camTarget);
+      if (!a || f.d < a.d) {
+        b = a;
+        a = f;
+      } else if (!b || f.d < b.d) b = f;
+    }
+    // A light keeps the fire it has while that fire is still one of the nearest
+    // two; when it has to move it goes dark first, so nothing pops.
+    const want = [a, b];
+    for (const l of fireLights) {
+      const at = want.indexOf(l.userData.f);
+      if (at >= 0) want[at] = null;
+    }
+    for (const l of fireLights) {
+      const f = l.userData.f;
+      const keep = f && (f === a || f === b);
+      if (keep) l.userData.k = Math.min(1, l.userData.k + 0.08);
+      else {
+        l.userData.k = reduced ? 0 : Math.max(0, l.userData.k - 0.12);
+        if (l.userData.k === 0) {
+          const next = want.find(Boolean);
+          if (next) {
+            want[want.indexOf(next)] = null;
+            l.userData.f = next;
+            l.position.copy(next.p);
+            if (reduced) l.userData.k = 1;
+          }
+        }
+      }
+      const lit = l.userData.f;
+      // The light steps with the drawing, eight times a second.
+      const q = lit ? Math.floor((t * 1.5 + lit.seed) * 8) : 0;
+      l.intensity = lit ? (reduced ? 25 : 21 + (Math.sin(q * 12.9898 + lit.seed) * 0.5 + 0.5) * 9) * l.userData.k : 0;
+    }
+  };
+
+  // The picture is drawn sixty times a second while something is moving and thirty
+  // when it is only clouds and firelight, whatever the screen's own rate. A fast
+  // screen would otherwise ask for twice the work and show no difference.
+  let busyUntil = 0;
+  let lastDraw = 0;
+  const busy = (ms) => { busyUntil = Math.max(busyUntil, performance.now() + ms); };
   const frame = (now) => {
     if (paused || asleep) return;
     requestAnimationFrame(frame);
-    watchSpeed(now);
+    const moving = Boolean(tween) || now < busyUntil || (beacon && beacon.visible) || tower.visible;
+    const due = moving ? 1000 / 60 : 1000 / 30;
+    if (now - lastDraw < due - 1.5) return;
+    lastDraw = now;
+    watchSpeed(now, due);
     const t = now / 1000;
 
     if (tween) {
@@ -903,17 +1439,24 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     sky.position.copy(camera.position);
 
     if (reduced && gateOpen > 0.01 && gateOpen < 0.995) layCloud(ceiling, 0, gateOpen);
-    if (!reduced) {
-      layCloud(sea, t * 2.2);
-      for (const s of painted) if (s.drift) s.m.position.x = s.x + Math.sin(t * 0.02 * s.drift + s.x) * 26;
-      layCloud(ceiling, t * 1.6, gateOpen);
+    if (!inCave) lightFires(t);
+    if (!reduced && inCave) {
       for (const f of flames) {
-        // The light steps with the drawing, eight times a second.
+        if (!f.light) continue;
         const q = Math.floor((t * 1.5 + f.seed) * 8);
         f.light.intensity = 21 + (Math.sin(q * 12.9898 + f.seed) * 0.5 + 0.5) * 9;
       }
+      cave.poolLight.intensity = 42 + Math.sin(Math.floor(t * 8) * 1.7) * 5;
+    }
+    // Up close to the tablet the camera is past the pool, so the pool's shaft of light is put out.
+    if (inCave) cave.shaftMat.opacity += ((shotName === 'tablet' ? 0 : 0.16) - cave.shaftMat.opacity) * (reduced ? 1 : 0.12);
+    if (!reduced && !inCave) {
+      layCloud(sea, t * 2.2);
+      for (const s of painted) if (s.drift) s.m.position.x = s.x + Math.sin(t * 0.02 * s.drift + s.x) * 26;
+      layCloud(ceiling, t * 1.6, gateOpen);
       if (tower.visible) tower.userData.pivot.rotation.y = t * 1.3;
-      if (now > nextAmbient && boltT < 0) {
+      if (beacon && beacon.visible) beacon.userData.pivot.rotation.y = t * 1.3;
+      if (!day && now > nextAmbient && boltT < 0) {
         strike(false);
         nextAmbient = now + 7000 + Math.random() * 9000;
       }
@@ -946,6 +1489,116 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
       if (k >= 1) shrineAnim = null;
     }
 
+    if (day) {
+      if (beaconAnim && now >= beaconAnim.t0) {
+        const k = Math.min(1, (now - beaconAnim.t0) / beaconAnim.ms);
+        beacon.scale.y = beaconAnim.from + (beaconAnim.to - beaconAnim.from) * expoOut(k);
+        if (k >= 1) {
+          if (beaconAnim.hide) beacon.visible = false;
+          beaconAnim = null;
+        }
+      }
+      if (sealAnim) {
+        // The seal comes down from above and lands around the shrine.
+        const k = Math.min(1, (now - sealAnim.t0) / 650);
+        sealRing.position.y = 0.1 + (1 - expoOut(k)) * 22;
+        sealRing.rotation.z = (1 - expoOut(k)) * 2;
+        sealMark.visible = k > 0.55;
+        sealMark.scale.setScalar(k > 0.55 ? 1 + (1 - expoOut((k - 0.55) / 0.45)) * 1.6 : 1);
+        if (k >= 1) sealAnim = null;
+
+      }
+      // Rose light while the shrine is put back: up fast, down slowly.
+      const mk = mendT < 0 ? 1 : (now - mendT) / 1300;
+      mend.intensity = mk >= 1 ? 0 : 260 * (mk < 0.15 ? mk / 0.15 : 1 - (mk - 0.15) / 0.85);
+      if (mk >= 1) mendT = -1;
+
+      if (fallT >= 0 && now >= fallT) {
+        const k = Math.min(1, (now - fallT) / 520);
+        shrine.scale.y = 1.25 * (1 - 0.99 * k * k);
+        if (k >= 1) {
+          shrine.visible = false;
+          fallT = -1;
+        }
+      }
+      if (guessT >= 0 && now >= guessT) {
+        guess.visible = true;
+        guess.scale.y = 1.25;
+        let done = true;
+        for (const p of guess.userData.parts) {
+          const k = Math.min(1, (now - guessT - p.userData.at) / 320);
+          p.visible = k > 0;
+          p.position.y = p.userData.y + (1 - expoOut(Math.max(0, k))) * 7;
+          if (k < 1) done = false;
+        }
+        if (done) guessT = -1;
+      }
+      if (fixT >= 0 && now >= fixT) {
+        // The guess goes down, then the real shrine comes up in its place.
+        const k = Math.min(1, (now - fixT) / 1000);
+        const a = Math.min(1, k / 0.35);
+        const b = Math.max(0, (k - 0.35) / 0.65);
+        guess.scale.y = 1.25 * (1 - 0.99 * a * a);
+        if (a >= 1) guess.visible = false;
+        shrine.visible = a >= 1;
+        shrine.scale.y = 1.25 * (0.04 + 0.96 * expoOut(b));
+        if (k >= 1) {
+          shrine.scale.y = 1.25;
+          fixT = -1;
+        }
+      }
+      if (revertT >= 0) {
+        const k = Math.min(1, (now - revertT) / 900);
+        const d = Math.min(1, k / 0.42);
+        const e = d * d;
+        sweep.position.y = 0.1 + (1 - e) * revertTop;
+        beacon.scale.y = Math.max(0.01, revertFrom * (1 - e));
+        if (d >= 1) beacon.visible = sweep.visible = false;
+        // Then the seal answers: the ring and the mark on the gable swell once.
+        const p = Math.sin(Math.PI * Math.max(0, (k - 0.42) / 0.58));
+        sealRing.scale.setScalar(1 + p * 0.14);
+        sealMark.scale.setScalar(1 + p * 1.1);
+        mend.intensity += p * 170;
+        if (k >= 1) revertT = -1;
+      }
+
+      if (carveT >= 0) {
+        cave.lines.forEach((l, i) => {
+          const k = Math.min(1, Math.max(0, (now - carveT - i * 240) / 230));
+          l.scale.x = Math.max(0.001, l.userData.w * expoOut(k));
+        });
+      }
+      if (longT >= 0) {
+        const k = Math.min(1, (now - longT) / 2100);
+        cave.long.position.y = cave.TAB_Y - cave.LONG_H + cave.LONG_H * inOut(k);
+      }
+      if (scanT >= 0) {
+        // Two passes down the tablet.
+        const k = (now - scanT) / 700;
+        cave.scan.visible = k < 2;
+        cave.scan.position.y = cave.TAB_Y + 4.4 - (k % 1) * 4.2;
+
+        if (k >= 2) scanT = -1;
+      }
+      if (bindT >= 0) {
+        // The copy flares over the tablet, holds, then lifts off and narrows as it goes up.
+        const k = Math.min(1, (now - bindT) / 1900);
+        const up = Math.max(0, (k - 0.42) / 0.58);
+        cave.twin.visible = k < 1;
+        cave.twin.material.opacity = k < 0.16 ? (k / 0.16) * 0.92 : 0.92 - up * 0.3;
+        cave.twin.position.y = cave.TAB_Y + 2.3 + up * up * 26;
+        cave.twin.scale.set(1 - up * 0.45, 1 + up * 0.5, 1);
+        if (k >= 1) bindT = -1;
+      }
+      if (mineT >= 0) {
+        const k = Math.min(1, Math.max(0, (now - mineT) / 700));
+        const e = expoOut(k);
+        cave.mine.scale.setScalar(Math.max(0.001, e * (1 + (1 - k) * 0.8)));
+        cave.mineLight.intensity = 120 * e;
+        cave.halo.material.opacity = 0.5 * e + (reduced ? 0 : Math.sin(t * 2.6) * 0.08 * e);
+      }
+    }
+
     gateOpen += (gateGoal - gateOpen) * 0.03;
     const glow = gate.userData.glow;
     glow.material.opacity = 0.1 + gateOpen * 0.85 + (reduced ? 0 : Math.sin(t * 2.4) * 0.03);
@@ -958,12 +1611,14 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     shaft.visible = heart.visible = gateOpen > 0.01;
     skyU.dawn.value += (dawnGoal - skyU.dawn.value) * 0.012;
     const d = skyU.dawn.value;
-    scene.fog.color.setHex(C.skyMid).lerp(new THREE.Color(0xffb347), d);
-    M.cloud.color.setHex(C.cloud).lerp(new THREE.Color(0xffd36b), d);
-    hemi.intensity = 1.5 + d * 1.2;
+    if (inCave) scene.fog.color.setHex(0x120c42);
+    else scene.fog.color.setHex(C.skyMid).lerp(DAWN_FOG, d);
+    M.cloud.color.setHex(C.cloud).lerp(DAWN_CLOUD, d);
+    hemi.intensity = inCave ? 1.15 : 1.5 + d * 1.2;
     // The paintings take the night's blue, flare with the lightning, and warm at dawn.
     const glare = flash.intensity / 5;
-    for (const s of painted) s.mat.color.setRGB(0.9 + glare * 0.8 + d * 1.1, 0.86 + glare * 0.8 + d * 0.5, 1.5 + glare * 0.6 - d * 0.7);
+    for (const s of painted) s.mat.color.setRGB(0.9 + glare * 0.8 + d * DAWN_PAINT[0], 0.86 + glare * 0.8 + d * DAWN_PAINT[1], 1.5 + glare * 0.6 + d * DAWN_PAINT[2]);
+
 
     flameTime.value = reduced ? 0 : t;
     if (hullsOn !== !inkPass) {
@@ -992,7 +1647,7 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
   document.addEventListener('visibilitychange', () => setPaused(document.hidden));
 
   let inkPass = null;
-  if (wantInk) {
+  if (wantInk && inkAllowed) {
     try {
       inkPass = createInk(renderer, scene, camera, { light: moon, inkColor: C.ink, bufferPass });
     } catch (err) {
@@ -1005,6 +1660,28 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
   moveTo('title', 0);
   requestAnimationFrame(frame);
 
-  const stats = () => ({ ink: Boolean(inkPass), dpr: renderer.getPixelRatio(), calls: renderer.info.render.calls });
-  return { ok: true, setScene, fx, resize, setPaused, sleep, stats, ready };
+  const stats = () => ({ ink: Boolean(inkPass), dpr: renderer.getPixelRatio(), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, w: renderer.domElement.width, h: renderer.domElement.height });
+  // Dev: what one frame really costs. Reading a pixel back makes the GPU finish
+  // each frame before the next, so the screen's refresh rate does not hide the answer.
+  // It draws four frames to each read and keeps the best of several rounds, which
+  // leaves out whatever else the machine was doing at the time.
+  const bench = (rounds = 6, plain = false) => {
+    const gl = renderer.getContext();
+    const px = new Uint8Array(4);
+    let best = Infinity;
+    for (let r = 0; r < rounds + 1; r++) {
+      const t0 = performance.now();
+      for (let i = 0; i < 4; i++) {
+        if (inkPass && !plain) inkPass.render();
+        else renderer.render(scene, camera);
+      }
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      if (r > 0) best = Math.min(best, (performance.now() - t0) / 4); // the first round warms up
+    }
+    return best;
+  };
+
+  return { ok: true, setScene, fx, resize, setPaused, sleep, stats, bench, ready };
+
+
 }

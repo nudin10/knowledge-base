@@ -22,6 +22,8 @@
 <link rel="stylesheet" href="css/style.css">
 <!-- Fetched side by side from the start, instead of one after another as each file asks for the next -->
 <link rel="modulepreload" href="js/engine.js">
+<link rel="modulepreload" href="js/episodes.js">
+
 <link rel="modulepreload" href="js/script.js">
 <link rel="modulepreload" href="js/prompts.js">
 <link rel="modulepreload" href="js/stage.js">
@@ -73,7 +75,9 @@
       <button class="slab slab-bolt" id="begin" type="button">Begin</button>
       <button class="slab slab-bolt" id="continue" type="button" hidden>Continue the climb</button>
       <button class="text-btn" id="restart" type="button" hidden>Start over</button>
+      <div class="ep-menu" id="ep-menu"></div>
     </div>
+
   </section>
 
   <!-- Who are you? -->
@@ -137,8 +141,12 @@
     <div class="trial-card">
       <h2 class="trial-h" id="trial-h">The first trial</h2>
       <ol class="trial-steps">
-        <li>Open <a href="https://antigravity.google/" target="_blank" rel="noopener">Antigravity</a>, or whichever agent you have.
-          <span class="trial-help">Never set one up? <a href="https://antigravity.google/docs/getting-started/#setup" target="_blank" rel="noopener">Google's setup guide</a> takes you from download to your first message. No terminal needed.</span>
+        <li>Open a coding agent. Any of them will do.
+          <span class="trial-help">Never set one up? Pick one and follow its short guide:
+            <a href="https://antigravity.google/docs/getting-started/#setup" target="_blank" rel="noopener">Antigravity</a> from Google,
+            <a href="https://learn.chatgpt.com/docs/quickstart" target="_blank" rel="noopener">Codex</a> from OpenAI, or
+            <a href="https://code.claude.com/docs/en/quickstart" target="_blank" rel="noopener">Claude Code</a> from Anthropic.
+            The first two have desktop apps, so you won't need a terminal.</span>
         </li>
         <li>Make an empty folder and open it there.</li>
         <li>Give it this decree:
