@@ -32,7 +32,7 @@ main { max-width: 760px; margin: 0 auto; padding: 96px 16px 64px; }
 .kicker { font-family: var(--font-mono); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
 h1 { font-size: clamp(40px, 8vw, 64px); line-height: 1.05; font-weight: 700; letter-spacing: -.02em; margin-bottom: 48px; }
 ul { list-style: none; display: grid; gap: 14px; }
-a.card {
+.card {
   display: block; padding: 22px 26px; border-radius: var(--radius); text-decoration: none; color: inherit;
   background: var(--card); border: 1px solid var(--border); transition: border-color .15s, transform .15s;
 }
@@ -42,6 +42,20 @@ a.card:hover, a.card:focus-visible { border-color: var(--after); transform: tran
 .card .arrow { color: var(--after); font-family: var(--font-mono); }
 .tag { display: inline-block; vertical-align: middle; margin-left: 8px; font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .12em; padding: 2px 8px; border-radius: 999px; }
 .tag.draft { color: #e3cf5a; border: 1px solid #e3cf5a; background: rgba(227,207,90,.14); }
+/* A series: one card, with a row for each part. */
+.parts { list-style: none; margin: 16px -10px -8px; }
+.parts a {
+  display: grid; grid-template-columns: 2.4em 1fr auto; align-items: baseline; gap: 0 10px; padding: 13px 10px;
+  border-top: 1px solid var(--border); border-radius: 0; text-decoration: none; color: inherit; transition: background-color .15s;
+}
+.parts li:last-child a { border-radius: 0 0 10px 10px; }
+.parts a:hover, .parts a:focus-visible { background: rgba(90,180,232,.09); outline: none; }
+.parts a:focus-visible { box-shadow: inset 0 0 0 2px var(--after); }
+.parts .num { font-family: var(--font-mono); font-size: 14px; color: var(--muted); }
+.parts b { display: block; font-size: 17px; font-weight: 600; margin-bottom: 2px; }
+.parts .what { font-size: 15px; line-height: 1.45; color: var(--fg-2); }
+.parts .arrow { color: var(--after); font-family: var(--font-mono); transition: transform .15s; }
+.parts a:hover .arrow, .parts a:focus-visible .arrow { transform: translateX(3px); }
 .note { margin-top: 32px; font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
 </style>
 </head>
@@ -64,23 +78,36 @@ a.card:hover, a.card:focus-visible { border-color: var(--after); transform: tran
       </a>
     </li>
     <li>
-      <a class="card" href="ascend/">
-        <h2>Ascend <span class="arrow">→</span></h2>
-        <p>A ten-minute visual novel about starting to build with AI agents. Works on a phone.</p>
-      </a>
+      <!-- A series. Add a new <li> to .parts for each episode. -->
+      <section class="card" aria-labelledby="ascend-h">
+        <h2 id="ascend-h">Ascend</h2>
+        <p>A visual novel series about starting to build with AI agents. Ten minutes an episode, and it works on a phone.</p>
+        <ol class="parts">
+          <li>
+            <a href="ascend/">
+              <span class="num">I</span>
+              <span><b>The first climb</b><span class="what">Just start: your first real task with an agent.</span></span>
+              <span class="arrow">→</span>
+            </a>
+          </li>
+          <li>
+            <a href="ascend/2/">
+              <span class="num">II</span>
+              <span><b>The day after</b><span class="what">Your agent has forgotten everything: a notes file and checkpoints.</span></span>
+              <span class="arrow">→</span>
+            </a>
+          </li>
+          <li>
+            <a href="ascend/3/">
+              <span class="num">III</span>
+              <span><b>Something larger</b><span class="what">You ask for a town and get a heap: questions first, a plan of small steps, and when to skip the plan.</span></span>
+              <span class="arrow">→</span>
+            </a>
+          </li>
+        </ol>
+      </section>
     </li>
-    <li>
-      <a class="card" href="ascend/2/">
-        <h2>Ascend II <span class="arrow">→</span></h2>
-        <p>The day after. Your agent has forgotten everything: a notes file, checkpoints, and a Titaness who remembers it all.</p>
-      </a>
-    </li>
-    <li>
-      <a class="card" href="ascend/3/">
-        <h2>Ascend III <span class="arrow">→</span></h2>
-        <p>Something larger. You ask for a town and get a heap: questions first, a plan of small steps, and when to skip the plan.</p>
-      </a>
-    </li>
+
   </ul>
   <p class="note">Best viewed on desktop. Pages are slide decks made for a wide screen.</p>
 </main>

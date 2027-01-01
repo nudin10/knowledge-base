@@ -49,5 +49,20 @@ export const prompts = [
     "n": "46",
     "meta": "2027-01-01 · Claude Code (Fable 5.2)",
     "text": "u can push current work"
+  },
+  {
+    "n": "47",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "recent character improvements made athena referencing her lore too much. some additions are good. but dont force it"
+  },
+  {
+    "n": "48",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "can we have the ascend series as one item in the knowledge base lsit? make teach episode as chidlrens of the item"
+  },
+  {
+    "n": "49",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "yes"
   }
 ];

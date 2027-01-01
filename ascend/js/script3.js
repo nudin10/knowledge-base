@@ -4,10 +4,10 @@
 // {made} and {Made} are what the reader says they planned in this episode.
 // Lines marked when: ['guessed', …] answer a choice made in episode two.
 //
-// Athena speaks from her own stories: she beat Ares by thinking, won Athens
-// with an olive tree, wove against Arachne, stood behind Odysseus and the
-// wooden horse, and arrived in the world fully armed. She is exact and dry,
-// proud of her record, and her approval is rare and specific.
+// Athena is exact and dry, proud of her record, and her approval is rare and
+// specific. Her own stories come up only where one is the same shape as the
+// point being made: Ares, the olive tree, arriving fully armed. A few in the
+// whole episode; the rest is plain speech.
 
 export const EP = {
   n: 3,
@@ -54,7 +54,7 @@ export const story = [
   { fx: 'clear', wait: 1700 },
   { s: 'talos', t: 'Restored. There is no town. I will remember it fondly.' },
   { s: 'athena', t: 'You will not remember it at all, and for once that is a mercy.' },
-  { s: 'athena', t: 'Before a battle I ask who is on the field, how many, and what they cannot do without. A town deserves the same. Talos, you have three questions.' },
+  { s: 'athena', t: 'Now. Before Talos lifts anything, it asks and you answer. Talos, you have three questions.' },
   { s: 'talos', t: 'Who is the town for?' },
   { choice: [
     { t: 'Travellers caught in storms.', r: [{ s: 'talos', t: 'Travellers, in storms. Then it needs a roof more than it needs a harbour.' }] },
@@ -64,7 +64,7 @@ export const story = [
   { choice: [
     { t: 'About thirty.', r: [{ s: 'talos', t: 'Thirty. That is five shrines.' }] },
     { t: "I don't know yet.", r: [
-      { s: 'athena', e: 'warm', t: 'An honest answer. Generals who cannot say that sentence lose armies. Say it whenever it is true, and the plan will leave room for it.' },
+      { s: 'athena', e: 'warm', t: 'An honest answer, and a good one. Say it whenever it is true. A plan can leave room for what you find out.' },
       { s: 'talos', t: 'Then I will write thirty, with a question mark.' },
     ] },
   ] },
@@ -85,8 +85,8 @@ export const story = [
   { s: 'athena', e: 'stern', t: 'A small heap is still a heap.' },
   { go: 'small' },
   { label: 'walls' },
-  { s: 'athena', e: 'stern', t: 'Walls around what? When Athens wanted a patron, my uncle Poseidon struck the rock and gave them a salt spring. It was magnificent, and nobody could drink from it.' },
-  { s: 'athena', t: 'I planted an olive tree. They named the city after me. Start with the thing somebody can use.' },
+  { s: 'athena', e: 'stern', t: 'Walls around what? Poseidon once offered Athens a salt spring. It was magnificent, and nobody could drink from it.' },
+  { s: 'athena', t: 'I offered an olive tree, and they named the city after me. Start with the thing somebody can use.' },
   { go: 'small' },
   { label: 'smallest' },
   { s: 'athena', e: 'warm', t: 'Yes. Someone could drink and sleep dry tonight. Everything else can be argued about tomorrow, by people who are no longer thirsty.' },
@@ -99,9 +99,9 @@ export const story = [
   { s: 'talos', t: 'Done. The plan has one step. Step one: build the town.' },
   { s: 'athena', e: 'stern', t: 'That is the same sentence with a number in front of it.' },
   { choice: [
-    { t: 'Break it into steps I can check.', r: [{ s: 'athena', e: 'warm', t: 'Yes. I weave the same way: one thread, then I look at it, then the next.' }] },
+    { t: 'Break it into steps I can check.', r: [{ s: 'athena', e: 'warm', t: 'Yes. That is the whole of it: small steps, and a way to check each one.' }] },
     { t: 'What makes a good step?', r: [
-      { s: 'athena', t: 'Think of one thread on a loom. It is small enough to finish today, and once it is in you can see with your own eyes whether it is right. If you cannot say how you would check it, it is not a step yet.' },
+      { s: 'athena', t: 'It is small enough to finish today, and it ends with something you can check with your own eyes. If you cannot say how you would check it, it is not a step yet.' },
     ] },
   ] },
   { s: 'talos', work: true, t: 'Planning again.' },
@@ -115,14 +115,14 @@ export const story = [
       { s: 'athena', t: 'Later is the most useful word in planning. Nothing on that list has been refused. It is only not today.' },
     ] },
     { t: 'That is a short plan.', r: [
-      { s: 'athena', t: 'Troy stood ten years against long plans and loud men. It fell in one night to a wooden horse, and the plan for the horse fit in one hand.' },
+      { s: 'athena', t: 'It is a plan you will finish. The long ones mostly get finished by nobody.' },
     ] },
   ] },
   { s: 'athena', t: 'Now read it, before anything is built. This is the cheapest moment you will ever have to change your mind, because there is nothing yet to tear down.' },
   { choice: [
     { t: 'Six beds, for thirty travellers?', r: [
       { s: 'talos', t: 'You said the smallest of use. Six tonight. I have written “more beds” at the top of Later.' },
-      { s: 'athena', e: 'warm', t: 'You read it and you argued with it. Most people nod. Odysseus argued, and it is a large part of why I kept him alive for twenty years.' },
+      { s: 'athena', e: 'warm', t: 'You read it and you argued with it. Most people nod.' },
     ] },
     { t: 'It looks right. Go on.', r: [
       { s: 'athena', t: 'Then tell it so. It should not lift a stone until you have.' },
@@ -145,7 +145,6 @@ export const story = [
     ] },
   ] },
   { s: 'athena', t: 'Check it yourself. Don’t ask Talos whether it works. It will say yes. It always says yes.' },
-  { s: 'athena', e: 'stern', t: 'When Arachne said she wove better than I do, nobody’s word settled it. We both wove, and I went over her cloth thread by thread. I found no fault in it, and I do not enjoy telling you so.' },
   { choice: [{ t: 'Lower the bucket.' }] },
   { fx: 'check1', wait: 2200 },
   { s: 'talos', t: 'The bucket is full. Step one is done, and sealed: “A well that gives water.”' },
@@ -175,7 +174,7 @@ export const story = [
     { t: 'Stop. Go round it.', r: [{ s: 'talos', t: 'The plan does not say round. The plan says here.' }] },
     { t: 'Four hundred years?', r: [{ s: 'talos', t: 'I do not tire. That is not the same as being quick.' }] },
   ] },
-  { s: 'athena', t: 'The plan was a guess, made before anyone knew about the rock. No plan of mine has reached the end of a battle unchanged. I have not lost one, because I am the first to change it.' },
+  { s: 'athena', t: 'The plan was a guess, made before anyone knew about the rock. No plan of mine has reached the end of a battle unchanged.' },
   { s: 'athena', e: 'stern', cut: true, t: 'When the ground disagrees with the plan, change the plan. Talos won’t. It will follow a wrong plan off a cliff, and it will be polite the whole way down.' },
   { s: 'talos', work: true, t: 'Changing step three. The road bends round the rock.' },
   { fx: 'bend', wait: 2600 },
@@ -232,7 +231,8 @@ export const story = [
     { t: "Yes. One of them I hadn't thought about.", r: [{ s: 'athena', e: 'warm', t: 'That one question was the reason to plan at all.' }] },
     { t: 'It went straight to building.', r: [{ s: 'athena', t: 'Then stop it and say so: plan first, no building. You are allowed to interrupt. You are the one with the plan.' }] },
   ] },
-  { s: 'athena', t: 'Zeus raised you, and Mnemosyne wrote you down. I do not hand out titles. I lend tools to people I expect to use them. Perseus had a shield from me, and Bellerophon a bridle.' },
+  { s: 'athena', t: 'Zeus raised you, and Mnemosyne wrote you down. I do not hand out titles. I lend tools, to people I expect to use them.' },
+
   { s: 'athena', e: 'warm', t: 'These are my dividers. Keep them, {name}, God of {Domain}. Measure when it matters. When it doesn’t, just begin.' },
   { ascend: true, id: 'ending', scene: 'town', fx: 'future', after: 'town', work: 'made' },
 
