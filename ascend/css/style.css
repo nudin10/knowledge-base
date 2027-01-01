@@ -1,0 +1,498 @@
+/* ASCEND — night storm on Olympus. Storm indigo, lightning yellow, white. */
+
+@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 700 900; font-display: swap;
+  src: url("../assets/fonts/big-shoulders-display-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 700 900; font-display: swap;
+  src: url("../assets/fonts/big-shoulders-display-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("../assets/fonts/alegreya-sans-500-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("../assets/fonts/alegreya-sans-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Alegreya Sans"; font-style: italic; font-weight: 500; font-display: swap;
+  src: url("../assets/fonts/alegreya-sans-500-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 800; font-display: swap;
+  src: url("../assets/fonts/alegreya-sans-800-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 800; font-display: swap;
+  src: url("../assets/fonts/alegreya-sans-800-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --ink: oklch(0.15 0.05 285);
+  --ink-soft: oklch(0.15 0.05 285 / 0.72);
+  --storm: oklch(0.36 0.17 285);
+  --storm-hi: oklch(0.56 0.2 287);
+  --lilac: oklch(0.84 0.075 290);
+  --paper: oklch(0.975 0.012 290);
+  --bolt: oklch(0.9 0.185 100);
+  --verdigris: oklch(0.83 0.13 168);
+
+  --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --body: "Alegreya Sans", "Gill Sans", "Trebuchet MS", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --skew: -8deg;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --pad: clamp(14px, 3.4vw, 32px);
+  --safe-b: max(env(safe-area-inset-bottom), clamp(14px, 3vh, 34px));
+  --safe-t: max(env(safe-area-inset-top), 12px);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+::selection { background: var(--bolt); color: var(--ink); }
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  overflow: hidden;
+  font: 500 1.125rem/1.4 var(--body);
+  color: var(--paper);
+  /* Shown before the 3D stage draws, and when it cannot. */
+  background: linear-gradient(180deg, oklch(0.13 0.05 285) 0%, oklch(0.26 0.14 285) 52%, oklch(0.44 0.2 288) 100%);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.no-webgl #stage { display: none; }
+
+#game { position: fixed; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
+/* Scrims so type always has something dark to sit on: bottom always, top while typing a name. */
+#game[data-screen="entry"]::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 72%; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, oklch(0.13 0.05 285 / 0.9) 30%, oklch(0.13 0.05 285 / 0));
+}
+#game::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 48%; z-index: 1; pointer-events: none;
+  background: linear-gradient(to top, oklch(0.13 0.05 285 / 0.88), oklch(0.13 0.05 285 / 0));
+}
+
+:focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; }
+.trial-card :focus-visible, .asc :focus-visible { outline-color: var(--ink); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ───────── Controls */
+
+.slab {
+  appearance: none; border: 0; border-radius: 0; display: inline-block; cursor: pointer; text-decoration: none;
+  font: 900 clamp(1.2rem, 1.02rem + 0.8vw, 1.7rem)/1 var(--display);
+  text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 0.64em 1.2em 0.56em; min-height: 48px;
+  transform: skewX(var(--skew));
+  transition: transform 0.2s var(--out), box-shadow 0.2s var(--out);
+}
+.slab-bolt { background: var(--bolt); color: var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.slab-ink { background: var(--ink); color: var(--bolt); box-shadow: 6px 6px 0 var(--paper); }
+.slab:hover { transform: skewX(var(--skew)) translate(-2px, -2px); box-shadow: 9px 9px 0 var(--ink); }
+.slab-ink:hover { box-shadow: 9px 9px 0 var(--paper); }
+.slab-ink:active { box-shadow: 2px 2px 0 var(--paper); }
+.slab:active { transform: skewX(var(--skew)) translate(4px, 4px); box-shadow: 2px 2px 0 var(--ink); }
+
+.text-btn {
+  appearance: none; background: none; border: 0; cursor: pointer; color: var(--paper);
+  font: 800 1.05rem/1 var(--body); padding: 0.9em 0.3em; min-height: 48px;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em;
+}
+.text-btn:hover { color: var(--bolt); }
+.text-btn-ink { color: var(--ink); }
+.text-btn-ink:hover { color: var(--storm); }
+
+.icon-btn {
+  appearance: none; width: 46px; height: 46px; display: grid; place-items: center; cursor: pointer; pointer-events: auto;
+  background: var(--ink); color: var(--paper); border: 3px solid var(--paper); border-radius: 0;
+  transform: skewX(var(--skew)); transition: background-color 0.15s, color 0.15s;
+}
+.icon-btn svg { width: 22px; height: 22px; transform: skewX(8deg); }
+.icon-btn:hover { background: var(--bolt); color: var(--ink); border-color: var(--ink); }
+
+/* ───────── HUD */
+
+.hud {
+  position: absolute; top: var(--safe-t); left: var(--pad); right: var(--pad); z-index: 7;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none;
+}
+.hud-act {
+  margin: 4px 0 0; display: flex; align-items: center; gap: 0.5em; flex-wrap: wrap;
+  font: 900 clamp(1.05rem, 0.9rem + 0.9vw, 1.55rem)/1 var(--display); text-transform: uppercase; letter-spacing: 0.05em;
+  transform: skewX(var(--skew)); transform-origin: left top;
+}
+.hud-act b { background: var(--bolt); color: var(--ink); padding: 0.3em 0.5em 0.22em; font-weight: 900; }
+.hud-act span { color: var(--paper); text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink); }
+
+.alt {
+  position: absolute; z-index: 7; pointer-events: none;
+  right: max(env(safe-area-inset-right), 12px); top: calc(var(--safe-t) + 66px); height: min(34vh, 300px);
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  font: 700 0.82rem/1 var(--display); letter-spacing: 0.07em; text-transform: uppercase; color: var(--lilac);
+  text-shadow: 0 2px 0 var(--ink);
+}
+.alt-track { position: relative; flex: 1; width: 8px; margin-right: 8px; background: var(--ink-soft); outline: 2px solid var(--ink); }
+.alt-fill { position: absolute; inset: auto 0 0 0; height: calc(var(--h, 0) * 100%); background: var(--bolt); }
+.alt-mark {
+  position: absolute; left: 50%; bottom: calc(var(--h, 0) * 100%); width: 16px; height: 16px;
+  background: var(--bolt); border: 3px solid var(--ink); transform: translate(-50%, 50%) rotate(45deg);
+}
+.alt-now { color: var(--bolt); font-size: 1rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.alt-now b { font-weight: 900; }
+
+[data-screen="title"] :is(.hud, .alt),
+[data-screen="entry"] :is(.hud, .alt),
+[data-screen="asc"] :is(.hud, .alt),
+[data-screen="trial"] :is(.hud, .alt),
+[data-screen="scrolls"] :is(.hud, .alt) { display: none; }
+.carding .hud-act { visibility: hidden; } /* the act card is saying the same words, larger */
+
+/* ───────── Title */
+
+.title { position: absolute; z-index: 6; left: var(--pad); right: var(--pad); bottom: max(var(--safe-b), clamp(28px, 9vh, 96px)); }
+.title-word {
+  margin: 0; font: 900 clamp(5.4rem, 25vw, 13.5rem)/0.78 var(--display); text-transform: uppercase; letter-spacing: -0.01em;
+  color: var(--paper); text-shadow: 0.05em 0.05em 0 var(--bolt), 0.1em 0.1em 0 var(--ink);
+  transform: skewX(var(--skew)) rotate(-4deg); transform-origin: left bottom;
+  animation: slam-left 0.8s var(--out) both;
+}
+.title-sub {
+  margin: clamp(18px, 3.4vh, 34px) 0 clamp(18px, 3vh, 30px); max-width: 24ch; text-wrap: balance;
+  font: 500 clamp(1.2rem, 1.05rem + 0.8vw, 1.7rem)/1.28 var(--body); color: var(--paper);
+}
+.title-actions { display: flex; align-items: center; gap: 1.2em; flex-wrap: wrap; }
+
+/* ───────── Name entry and the free-text answer */
+
+.entry, .answer {
+  position: absolute; z-index: 8; left: var(--pad); right: var(--pad); top: clamp(70px, 15vh, 190px);
+  max-width: 620px; user-select: text; -webkit-user-select: text;
+}
+.entry-q, .answer-q {
+  display: block; margin: 0 0 0.45em; text-wrap: balance; max-width: 15em;
+  font: 900 clamp(2.1rem, 1.3rem + 4.4vw, 3.9rem)/0.94 var(--display); text-transform: uppercase;
+  color: var(--paper); text-shadow: 0.05em 0.05em 0 var(--ink);
+  transform: skewX(-6deg); transform-origin: left bottom;
+}
+.answer-q { font-size: clamp(1.5rem, 1.1rem + 2vw, 2.3rem); }
+.entry-in {
+  width: 100%; border-radius: 0; appearance: none;
+  font: 800 clamp(1.3rem, 1.1rem + 1vw, 1.8rem)/1.2 var(--body);
+  background: var(--ink); color: var(--paper); caret-color: var(--bolt);
+  border: 3px solid var(--paper); padding: 0.55em 0.7em; box-shadow: 8px 8px 0 var(--ink);
+  transition: box-shadow 0.2s var(--out), border-color 0.15s;
+}
+.entry-in::placeholder { color: var(--lilac); opacity: 1; font-weight: 500; font-style: italic; }
+.entry-in:focus { outline: none; border-color: var(--bolt); box-shadow: 8px 8px 0 var(--bolt); }
+.entry-hint { margin: 0.9em 0 0; color: var(--lilac); font-size: 1.05rem; text-shadow: 0 1px 0 var(--ink); }
+.entry-err { margin: 0.5em 0 0; min-height: 1.5em; color: var(--bolt); font-weight: 800; text-shadow: 0 2px 0 var(--ink); }
+.entry .slab { margin-top: 0.4em; }
+.answer-actions { display: flex; align-items: center; gap: 1.2em; flex-wrap: wrap; margin-top: 1.1em; }
+
+/* ───────── Cast */
+
+.cast { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.sprite {
+  position: absolute; bottom: 0; height: min(94vh, 1000px); height: min(94dvh, 1000px); aspect-ratio: 3 / 4;
+  transform-origin: 50% 100%; opacity: 0;
+  /* Whoever is not speaking falls back toward ink, with the colour drained so yellow never turns olive. */
+  filter: saturate(0.2) brightness(0.42) contrast(1.08);
+  transition: transform 0.6s var(--out), opacity 0.18s linear, filter 0.25s linear;
+}
+.sprite img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0; }
+/* The new face is there at once; the old one takes a moment to leave, so there is never an empty frame. */
+.sprite img { transition: opacity 0.12s linear; }
+.sprite img.show { opacity: 1; transition: none; }
+.sprite.swap { animation: face 0.3s var(--out); }
+.sprite[data-who="zeus"] { right: max(1vw, calc(50% - 640px)); transform: translateX(34%) skewX(-8deg); }
+.sprite[data-who="talos"] { left: max(0vw, calc(50% - 650px)); height: min(84vh, 900px); height: min(84dvh, 900px); transform: translateX(-34%) skewX(8deg); }
+.sprite.on { opacity: 1; transform: scale(0.97); }
+.sprite.on.speaking { transform: none; z-index: 1; filter: drop-shadow(12px 14px 0 oklch(0.13 0.05 285 / 0.5)); }
+.sprite.missing { display: none; }
+
+/* ───────── Talos at work: a scan band down the bronze, a flaring visor, effort marks */
+.work-scan, .work-visor, .work-marks { position: absolute; opacity: 0; pointer-events: none; }
+.work-scan {
+  inset: 0;
+  -webkit-mask: url(../assets/img/talos-idle.webp) 50% 100% / contain no-repeat;
+  mask: url(../assets/img/talos-idle.webp) 50% 100% / contain no-repeat;
+  background: linear-gradient(to bottom, transparent, color-mix(in oklch, var(--verdigris) 55%, transparent) 38%, oklch(0.97 0.05 168) 50%, color-mix(in oklch, var(--verdigris) 55%, transparent) 62%, transparent) 0 10% / 100% 15% no-repeat;
+  mix-blend-mode: screen; mix-blend-mode: plus-lighter;
+}
+.work-visor {
+  left: 43%; top: 30.6%; width: 28%; height: 7%;
+  background: radial-gradient(ellipse at center, oklch(0.99 0.03 168) 0 22%, var(--verdigris) 46%, transparent 72%);
+  mix-blend-mode: screen; mix-blend-mode: plus-lighter;
+}
+.work-marks { left: 71%; top: 13%; width: 15%; aspect-ratio: 1; }
+.work-marks i {
+  position: absolute; left: 0; bottom: 0; width: 62%; height: 13%; transform-origin: 0 50%;
+  background: var(--verdigris); box-shadow: 0 0 0 3px var(--ink); opacity: 0;
+}
+.work-marks i:nth-child(1) { transform: rotate(-72deg) translateX(40%); }
+.work-marks i:nth-child(2) { transform: rotate(-42deg) translateX(40%); }
+.work-marks i:nth-child(3) { transform: rotate(-12deg) translateX(40%); }
+.sprite.working :is(.work-scan, .work-visor, .work-marks) { opacity: 1; }
+.sprite.working .work-scan { animation: scan 1.15s linear infinite; }
+.sprite.working .work-visor { animation: visor 0.46s steps(2, jump-none) infinite alternate; }
+.sprite.working .work-marks i { animation: mark 0.9s steps(1) infinite; }
+.sprite.working .work-marks i:nth-child(2) { animation-delay: 0.14s; }
+.sprite.working .work-marks i:nth-child(3) { animation-delay: 0.28s; }
+.sprite.working img.show { animation: hum 0.2s steps(2, jump-none) infinite alternate; }
+.sprite.on.speaking.working {
+  filter: drop-shadow(12px 14px 0 oklch(0.13 0.05 285 / 0.5)) drop-shadow(0 0 22px color-mix(in oklch, var(--verdigris) 50%, transparent));
+}
+/* The name plate ticks while he is busy. */
+.dlg.working .dlg-name::after {
+  content: ""; display: inline-block; width: 0.2em; height: 0.52em; margin: 0 0.8em 0 0.5em;
+  background: var(--ink);
+  animation: tick 0.75s steps(1) infinite;
+}
+.watch .sprite[data-who="zeus"].on { transform: translateX(60%); opacity: 0; }
+.watch .sprite[data-who="talos"].on { transform: translateX(-60%); opacity: 0; }
+
+/* ───────── Cut-in */
+
+.cutin {
+  position: absolute; z-index: 8; left: -12%; right: -12%; top: 21%; height: clamp(120px, 24vh, 240px);
+  background: var(--bolt); border-block: 6px solid var(--ink); outline: 5px solid var(--paper);
+  overflow: hidden; pointer-events: none;
+  transform: rotate(-6deg) translateX(-115%); transition: transform 0.45s var(--out);
+}
+.cutin.on { transform: rotate(-6deg); }
+.cutin img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ───────── Act card: a giant numeral with the act's name laid across it */
+
+.actcard { position: absolute; z-index: 4; left: var(--pad); right: calc(var(--pad) + 64px); top: 20%; pointer-events: none; visibility: hidden; transform: rotate(-5deg); }
+.actcard.on { visibility: visible; }
+.actcard-n {
+  display: block; font: 900 clamp(11rem, 46vw, 24rem)/0.74 var(--display); color: var(--bolt);
+  text-shadow: 0.04em 0.04em 0 var(--ink);
+}
+.actcard-t {
+  display: block; margin-top: 0.04em; max-width: 9em; text-wrap: balance;
+  font: 900 clamp(3rem, 1.4rem + 9vw, 7.6rem)/0.86 var(--display); text-transform: uppercase;
+  color: var(--paper); text-shadow: 0.05em 0.05em 0 var(--ink);
+}
+.actcard.on .actcard-n { animation: slam-left 0.55s var(--out) both; }
+.actcard.on .actcard-t { animation: slam-left 0.7s var(--out) 0.09s both; }
+
+/* ───────── Deck: choices stacked over the dialogue box */
+
+.deck {
+  position: absolute; z-index: 5; left: 50%; bottom: var(--safe-b); transform: translateX(-50%);
+  width: min(100% - 2 * var(--pad), 920px); display: flex; flex-direction: column; gap: 34px; pointer-events: none;
+}
+.deck > * { pointer-events: auto; }
+.watch .deck { visibility: hidden; }
+
+.choices { display: none; flex-direction: column; align-items: flex-end; gap: 12px; }
+.choices.on { display: flex; }
+.choice {
+  appearance: none; cursor: pointer; border-radius: 0; text-align: left; max-width: min(100%, 35em);
+  display: flex; align-items: baseline; gap: 0.7em;
+  font: 800 clamp(1.08rem, 0.98rem + 0.45vw, 1.32rem)/1.25 var(--body);
+  background: var(--paper); color: var(--ink); border: 3px solid var(--ink); padding: 0.62em 1em 0.62em 0.66em;
+  box-shadow: 7px 7px 0 var(--ink); transform: skewX(-5deg);
+  animation: slam-right 0.45s var(--out) both; animation-delay: calc(var(--i, 0) * 70ms);
+  transition: background-color 0.12s, transform 0.18s var(--out);
+}
+.choice-n { flex: none; font: 900 1.08em/1 var(--display); background: var(--ink); color: var(--bolt); padding: 0.22em 0.46em 0.14em; }
+.choice:hover, .choice:focus-visible { background: var(--bolt); transform: skewX(-5deg) translateX(-8px); }
+
+.dlg { position: relative; min-height: clamp(132px, 21vh, 180px); padding: clamp(22px, 3.2vw, 32px) clamp(22px, 4.4vw, 50px) clamp(20px, 2.8vw, 28px); --who: var(--bolt); }
+.dlg[data-who="talos"] { --who: var(--verdigris); }
+.dlg::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--ink); border: 3px solid var(--paper); box-shadow: 10px 10px 0 var(--who);
+  transform: skewX(-5deg);
+}
+.dlg-name {
+  position: absolute; left: clamp(12px, 3vw, 34px); top: 0; margin: 0;
+  font: 900 clamp(1.3rem, 1.05rem + 1vw, 1.9rem)/1 var(--display); text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--who); color: var(--ink); border: 3px solid var(--ink); padding: 0.3em 0.7em 0.22em;
+  transform: translateY(-64%) skewX(var(--skew)) rotate(-3deg);
+}
+.dlg.pop .dlg-name { animation: plate 0.4s var(--out) both; }
+.dlg-text { margin: 0; max-width: 62ch; padding-right: 26px; font: 500 clamp(1.2rem, 1.04rem + 0.62vw, 1.52rem)/1.38 var(--body); color: var(--paper); }
+.dlg-off { visibility: hidden; }
+.dlg-next {
+  appearance: none; position: absolute; right: clamp(6px, 1.8vw, 22px); bottom: 4px; width: 48px; height: 48px;
+  display: grid; place-items: center; background: none; border: 0; cursor: pointer; color: var(--who); opacity: 0;
+}
+.dlg-next svg { width: 26px; height: 26px; }
+.dlg.ready .dlg-next { opacity: 1; animation: nudge 0.7s var(--out) infinite alternate; }
+
+/* ───────── Trial */
+
+.trial {
+  position: absolute; inset: 0; z-index: 8; overflow: auto; display: grid; place-items: center;
+  padding: var(--safe-t) var(--pad) var(--safe-b); background: oklch(0.15 0.05 285 / 0.6);
+  scrollbar-color: var(--bolt) var(--ink);
+}
+.trial-card {
+  width: min(100%, 660px); padding: clamp(22px, 4.4vw, 44px); margin: 18px 0;
+  background: var(--paper); color: var(--ink); border: 3px solid var(--ink); box-shadow: 12px 12px 0 var(--bolt);
+  transform: rotate(-1.1deg); animation: drop 0.6s var(--out) both;
+  user-select: text; -webkit-user-select: text;
+}
+.trial-h {
+  margin: 0 0 0.45em; font: 900 clamp(2.8rem, 1.6rem + 6vw, 5rem)/0.86 var(--display); text-transform: uppercase;
+  transform: skewX(var(--skew)); transform-origin: left bottom;
+}
+.trial-steps { margin: 0; padding-left: 1.35em; display: grid; gap: 0.75em; font: 500 clamp(1.1rem, 1.02rem + 0.3vw, 1.26rem)/1.4 var(--body); }
+.trial-steps li::marker { font: 900 1.2em var(--display); }
+.trial-steps a { color: inherit; font-weight: 800; text-decoration-thickness: 2px; text-underline-offset: 0.18em; text-decoration-color: var(--storm-hi); }
+.trial-steps a:hover { color: var(--storm); }
+.decree { margin: 0.6em 0 0.9em; padding: 0.85em 1.05em; background: var(--ink); color: var(--paper); font: italic 500 1em/1.45 var(--body); }
+.decree::selection { background: var(--bolt); color: var(--ink); }
+.trial .slab-ink { font-size: 1.15rem; }
+.copy-note { display: inline-block; margin-left: 1em; font-weight: 800; }
+.trial-say { margin: 1.3em 0 0; padding-top: 1.1em; border-top: 3px solid var(--ink); font: italic 500 1.1em/1.4 var(--body); }
+.trial-say b { font: 900 0.95em/1 var(--display); font-style: normal; text-transform: uppercase; letter-spacing: 0.05em; background: var(--bolt); padding: 0.22em 0.5em 0.14em; margin-right: 0.55em; }
+/* Zeus beside the card, speaking in a small version of the dialogue panel. Wide screens only. */
+.trial-zeus { display: none; }
+[data-screen="trial"] .cast { display: none; }
+@media (min-width: 1040px) and (min-aspect-ratio: 5/4) {
+  .trial {
+    grid-template-columns: minmax(0, 660px) minmax(280px, 400px); place-items: center start; justify-content: center;
+    column-gap: clamp(36px, 6vw, 110px);
+    background: linear-gradient(90deg, oklch(0.15 0.05 285 / 0.6) 0 50%, transparent 72%); /* scrim behind the card only */
+  }
+  .trial-card .trial-say { display: none; }
+  [data-screen="trial"] .cast { display: block; }
+  .trial-zeus {
+    display: block; position: sticky; bottom: clamp(28px, 8vh, 96px); z-index: 0; align-self: end; margin: 0 0 clamp(28px, 8vh, 96px);
+    padding: 34px 30px 26px; color: var(--paper); --who: var(--bolt);
+    animation: drop 0.6s var(--out) 0.2s both;
+  }
+  .trial-zeus::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: var(--ink); border: 3px solid var(--paper); box-shadow: 10px 10px 0 var(--bolt); transform: skewX(-5deg);
+  }
+  .trial-zeus-t { margin: 0; font: 500 clamp(1.12rem, 1rem + 0.45vw, 1.34rem)/1.4 var(--body); }
+}
+.trial-actions { display: flex; align-items: center; gap: 1.3em; flex-wrap: wrap; margin-top: 1.3em; }
+
+/* ───────── Ascension: the whole screen goes yellow */
+
+.asc { position: absolute; inset: 0; z-index: 9; overflow: hidden; display: grid; align-items: center; padding: var(--pad); }
+.asc-field { position: absolute; inset: -30% -10%; background: var(--bolt); transform: skewY(-9deg) translateY(125%); transition: transform 0.95s var(--out); }
+.asc.on .asc-field { transform: skewY(-9deg); }
+/* One bolt, cut out of the yellow in ink. It lands after the name does. */
+.asc-bolt {
+  position: absolute; right: 3%; top: -6%; height: 112%; aspect-ratio: 3 / 8; pointer-events: none;
+  fill: var(--ink); transform: translateY(-110%) rotate(8deg); transition: transform 0.5s var(--out) 0.35s;
+}
+.asc.on .asc-bolt { transform: rotate(8deg); }
+/* Leaving: the yellow lifts off the top and takes the name with it. */
+.asc.on.out .asc-field { transform: skewY(-9deg) translateY(-125%); transition-duration: 0.8s; }
+.asc.on.out .asc-bolt { transform: translateY(-125%) rotate(8deg); transition-delay: 0s; }
+.asc.on.out .asc-body { translate: 0 -80vh; opacity: 0; transition: translate 0.6s var(--out), opacity 0.35s linear; }
+.asc-body { position: relative; color: var(--ink); transform: rotate(-5deg); visibility: hidden; user-select: text; -webkit-user-select: text; }
+.asc.on .asc-body { visibility: visible; }
+.asc-name { margin: 0; font: 900 clamp(3.4rem, 19vw, 13rem)/0.82 var(--display); text-transform: uppercase; overflow-wrap: anywhere; }
+.asc-rank {
+  display: inline-block; margin: 0.28em 0 0; padding: 0.18em 0.42em 0.1em; background: var(--ink); color: var(--bolt);
+  font: 900 clamp(1.7rem, 1rem + 5vw, 4.4rem)/0.96 var(--display); text-transform: uppercase; overflow-wrap: anywhere;
+}
+.asc-work { margin: 1.1em 0 0; max-width: 30ch; font: 800 clamp(1.1rem, 1rem + 0.5vw, 1.4rem)/1.3 var(--body); }
+#asc-next { margin-top: 1.8em; }
+.asc.on .asc-name { animation: slam-left 0.7s var(--out) 0.3s both; }
+.asc.on .asc-rank { animation: slam-left 0.7s var(--out) 0.42s both; }
+
+/* ───────── The scrolls */
+
+.scrolls {
+  position: absolute; inset: 0; z-index: 8; overflow: auto; background: oklch(0.15 0.05 285);
+  padding: clamp(34px, 8vh, 90px) var(--pad) clamp(40px, 8vh, 90px);
+  user-select: text; -webkit-user-select: text; scrollbar-color: var(--bolt) var(--ink);
+  border-top: 6px solid var(--bolt);
+  animation: unroll 0.85s var(--out) both;
+}
+/* The sheet slides up, then its contents arrive a beat apart. */
+/* Only what is on screen when the sheet lands is animated; the rest of the list is simply there. */
+.scrolls-h, .scrolls-sub, .scrolls-list li:nth-child(-n + 3) { animation: rise 0.6s var(--out) both; }
+.scrolls-list li:nth-child(n + 4) { content-visibility: auto; contain-intrinsic-size: auto 340px; }
+.scrolls-h { animation-delay: 0.4s; }
+.scrolls-sub { animation-delay: 0.5s; }
+.scrolls-list li:nth-child(1) { animation-delay: 0.6s; }
+.scrolls-list li:nth-child(2) { animation-delay: 0.68s; }
+.scrolls-list li:nth-child(3) { animation-delay: 0.76s; }
+.scrolls-inner { max-width: 780px; margin: 0 auto; }
+.scrolls-h {
+  margin: 0; font: 900 clamp(3.6rem, 2rem + 9vw, 8rem)/0.84 var(--display); text-transform: uppercase; color: var(--bolt);
+  transform: skewX(var(--skew)) rotate(-3deg); transform-origin: left bottom;
+}
+.scrolls-sub { margin: 1.3em 0 2.6em; max-width: 30ch; text-wrap: balance; font: 500 clamp(1.15rem, 1rem + 0.6vw, 1.5rem)/1.35 var(--body); }
+.scrolls-list { list-style: none; margin: 0; padding: 0; }
+.scrolls-list li { padding: 1.5em 0 1.7em; border-top: 3px solid var(--storm-hi); }
+.scroll-meta { margin: 0 0 0.9em; display: flex; align-items: center; gap: 0.7em; flex-wrap: wrap; font: 900 1.1rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.06em; color: var(--lilac); }
+.scroll-meta b { background: var(--bolt); color: var(--ink); padding: 0.24em 0.5em 0.16em; font-weight: 900; transform: skewX(var(--skew)); }
+.scroll-text { margin: 0; font: 400 0.96rem/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--paper); max-width: 74ch; }
+.scrolls-actions { display: flex; align-items: center; gap: 1.5em; flex-wrap: wrap; margin-top: 1.4em; padding-top: 2em; border-top: 3px solid var(--storm-hi); }
+
+/* ───────── Backlog */
+
+.log {
+  padding: 0; width: min(92vw, 700px); max-height: 82vh; max-height: 82dvh; overflow: hidden;
+  background: var(--ink); color: var(--paper); border: 3px solid var(--paper); box-shadow: 12px 12px 0 var(--bolt);
+  user-select: text; -webkit-user-select: text;
+}
+.log[open] { display: flex; flex-direction: column; }
+.log::backdrop { background: oklch(0.13 0.05 285 / 0.72); }
+.log-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 3px solid var(--paper); }
+.log-h { margin: 0; font: 900 2rem/1 var(--display); text-transform: uppercase; }
+.log-list { list-style: none; margin: 0; padding: 16px 20px 24px; overflow: auto; display: grid; gap: 0.8em; font: 500 1.1rem/1.4 var(--body); scrollbar-color: var(--bolt) var(--ink); }
+.log-list b { font: 900 0.95em/1 var(--display); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bolt); margin-right: 0.6em; }
+.log-list li[data-who="talos"] b { color: var(--verdigris); }
+.log-list li[data-who="you"] b { color: var(--paper); }
+.log-list li[data-who="you"] { color: var(--lilac); }
+.log-empty { color: var(--lilac); }
+
+.noscript { position: absolute; inset: auto var(--pad) 40%; z-index: 9; font-weight: 800; background: var(--ink); padding: 1em; border: 3px solid var(--paper); }
+
+/* ───────── Motion: things slam in at an angle and settle */
+
+@keyframes slam-left { from { transform: translateX(-118%) skewX(-24deg); } }
+@keyframes slam-right { from { transform: translateX(70px) skewX(-18deg); opacity: 0; } }
+@keyframes scan { from { background-position: 0 10%; } to { background-position: 0 118%; } }
+@keyframes visor { from { opacity: 0.5; transform: scaleX(0.86); } to { opacity: 1; transform: scaleX(1.06); } }
+@keyframes mark { 0% { opacity: 0; } 30%, 100% { opacity: 1; } }
+@keyframes hum { to { translate: 0 2px; } }
+@keyframes tick { 0% { box-shadow: none; } 33% { box-shadow: 0.37em 0 0 var(--ink); } 66% { box-shadow: 0.37em 0 0 var(--ink), 0.74em 0 0 var(--ink); } }
+@keyframes unroll { from { translate: 0 100%; } }
+@keyframes rise { from { opacity: 0; translate: 0 28px; } }
+/* Uses scale and translate, not transform, so it never cancels a sprite's slide on or off stage. */
+@keyframes face { from { scale: 1.03; translate: 0 -0.6%; } }
+@keyframes plate { from { transform: translateY(-64%) skewX(var(--skew)) rotate(-9deg) scale(1.18); } }
+@keyframes drop { from { transform: translateY(-40px) rotate(-5deg) scale(1.05); opacity: 0; } }
+@keyframes nudge { to { transform: translateY(5px); } }
+
+/* ───────── Phones held upright */
+
+@media (max-aspect-ratio: 4/5) {
+  .sprite[data-who="zeus"] { right: -19vw; height: 76vh; height: 76dvh; }
+  .sprite[data-who="talos"] { left: -20vw; height: 72vh; height: 72dvh; }
+  /* Only one of them fits on a phone: whoever is not speaking steps back. */
+  .sprite[data-who="zeus"].on:not(.speaking) { transform: translateX(34%) scale(0.92); }
+  .sprite[data-who="talos"].on:not(.speaking) { transform: translateX(-30%) scale(0.9); }
+  .deck { gap: 30px; }
+  .actcard { top: 16%; }
+  .asc-bolt { right: -14%; top: auto; bottom: -8%; height: 58%; }
+  .alt { height: min(26vh, 220px); }
+}
+@media (max-height: 520px) {
+  .dlg { min-height: 104px; }
+  .title-word { font-size: clamp(4rem, 30vh, 9rem); }
+  .actcard-n { font-size: clamp(7rem, 52vh, 16rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+.still *, .still *::before, .still *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
