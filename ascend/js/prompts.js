@@ -164,5 +164,10 @@ export const prompts = [
     "n": "28",
     "meta": "2027-01-01 · Claude Code (Fable 5.2)",
     "text": "push once ur done"
+  },
+  {
+    "n": "29",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "looks good. u cna clean up everythign now"
   }
 ];
