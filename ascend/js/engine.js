@@ -402,6 +402,26 @@ export function createEngine({ stage, prompts, reduced }) {
     if (!fast) field.focus({ preventScroll: true });
   };
 
+  // The name is set as large as the screen allows, then brought down until the
+  // whole block (name, rank, first work and the button) fits on screen. A long
+  // or two-word name used to push the button off the bottom.
+  const fitAsc = () => {
+    const asc = $('asc');
+    if (asc.hidden) return;
+    const name = $('asc-name');
+    const body = name.parentElement;
+    const longest = Math.max(4, ...state.name.split(/\s+/).map((w) => w.length));
+    const pad = parseFloat(getComputedStyle(asc).paddingTop) || 0;
+    // The block is tilted five degrees, which costs about 9% of its width in height.
+    const room = asc.clientHeight - 2 * pad - body.offsetWidth * 0.09;
+    let size = Math.min(window.innerHeight * 0.44, Math.max(48, (window.innerWidth * 0.86) / (0.5 * longest)));
+    name.style.fontSize = size + 'px';
+    for (let k = 0; k < 60 && size > 40 && body.offsetHeight > room; k++) {
+      size = Math.max(40, size * 0.95);
+      name.style.fontSize = size + 'px';
+    }
+  };
+  window.addEventListener('resize', fitAsc);
   const doAscend = (n) => {
     state.cp = n.id;
     save();
@@ -410,14 +430,13 @@ export function createEngine({ stage, prompts, reduced }) {
     stage.fx('gate');
     stage.setScene('ascend');
     const asc = $('asc');
-    const longest = Math.max(4, ...state.name.split(/\s+/).map((w) => w.length));
     $('asc-name').textContent = state.name;
-    $('asc-name').style.fontSize = `min(44vh, max(3rem, ${(86 / (0.5 * longest)).toFixed(2)}vw))`;
     $('asc-domain').textContent = titleCase(state.domain);
     $('asc-thing').textContent = state.thing;
     show($('asc-work'), Boolean(state.thing));
     wait(reduced ? 500 : 3800, () => {
       show(asc, true);
+      fitAsc();
       void asc.offsetWidth;
       asc.classList.add('on');
       mode = 'final';

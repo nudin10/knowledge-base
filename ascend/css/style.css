@@ -61,6 +61,33 @@ body {
 }
 
 #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ───────── Loading: an ink field and a bolt that fills from the ground up.
+   --p is how much has arrived, 0 to 1. The bolt and the word wait a beat
+   before showing, so a fast load is only the field lifting off the title. */
+.loader { position: fixed; inset: 0; z-index: 20; overflow: hidden; display: grid; place-items: center; --p: 0; }
+.loader-field { position: absolute; inset: -30% -10%; background: var(--ink); transform: skewY(-9deg); transition: transform 0.8s var(--out); }
+.loader-body {
+  position: relative; display: grid; justify-items: center; gap: clamp(20px, 3.4vh, 34px); padding: var(--pad);
+  animation: loader-in 0.25s linear 0.45s both; transition: translate 0.55s var(--out), opacity 0.25s linear;
+}
+.loader-bolt { position: relative; height: min(36vh, 320px); aspect-ratio: 3 / 8; transform: rotate(8deg); }
+.loader-bolt svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.loader-bolt-line polygon { fill: oklch(0.24 0.1 285); stroke: var(--storm-hi); stroke-width: 9; stroke-linejoin: miter; }
+/* A spark crawls round the outline the whole time, so a long download never looks stuck. */
+.loader-bolt-line .loader-spark { fill: none; stroke: var(--paper); stroke-dasharray: 12 88; animation: crawl 1.25s linear infinite; }
+.loader-bolt-fill { clip-path: inset(calc((1 - var(--p)) * 100%) -10% -10% -10%); transition: clip-path 0.45s var(--out); }
+.loader-bolt-fill polygon { fill: var(--bolt); stroke: var(--bolt); stroke-width: 9; stroke-linejoin: miter; }
+.loader-word {
+  margin: 0; font: 900 clamp(1.2rem, 1rem + 1vw, 1.6rem)/1 var(--display); text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--paper); transform: skewX(var(--skew));
+}
+.loader-note { margin: 0; max-width: 30ch; text-align: center; }
+.loader.done { pointer-events: none; }
+.loader.done .loader-field { transform: skewY(-9deg) translateY(-125%); }
+.loader.done .loader-body { translate: 0 -70vh; opacity: 0; }
+@keyframes loader-in { from { opacity: 0; } }
+@keyframes crawl { to { stroke-dashoffset: -100; } }
 .no-webgl #stage { display: none; }
 
 #game { position: fixed; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
@@ -157,8 +184,9 @@ body {
   margin: 0; font: 900 clamp(5.4rem, 25vw, 13.5rem)/0.78 var(--display); text-transform: uppercase; letter-spacing: -0.01em;
   color: var(--paper); text-shadow: 0.05em 0.05em 0 var(--bolt), 0.1em 0.1em 0 var(--ink);
   transform: skewX(var(--skew)) rotate(-4deg); transform-origin: left bottom;
-  animation: slam-left 0.8s var(--out) both;
 }
+/* The title slams in as the loading screen lifts, not underneath it. */
+.ready .title-word { animation: slam-left 0.8s var(--out) 0.12s both; }
 .title-sub {
   margin: clamp(18px, 3.4vh, 34px) 0 clamp(18px, 3vh, 30px); max-width: 24ch; text-wrap: balance;
   font: 500 clamp(1.2rem, 1.05rem + 0.8vw, 1.7rem)/1.28 var(--body); color: var(--paper);
@@ -393,7 +421,8 @@ body {
 .asc.on.out .asc-field { transform: skewY(-9deg) translateY(-125%); transition-duration: 0.8s; }
 .asc.on.out .asc-bolt { transform: translateY(-125%) rotate(8deg); transition-delay: 0s; }
 .asc.on.out .asc-body { translate: 0 -80vh; opacity: 0; transition: translate 0.6s var(--out), opacity 0.35s linear; }
-.asc-body { position: relative; color: var(--ink); transform: rotate(-5deg); visibility: hidden; user-select: text; -webkit-user-select: text; }
+/* The text keeps to the left of the bolt, which is about 42vh wide, so a long name wraps instead of running into it. */
+.asc-body { position: relative; max-width: calc(100% - 46vh); color: var(--ink); transform: rotate(-5deg); visibility: hidden; user-select: text; -webkit-user-select: text; }
 .asc.on .asc-body { visibility: visible; }
 .asc-name { margin: 0; font: 900 clamp(3.4rem, 19vw, 13rem)/0.82 var(--display); text-transform: uppercase; overflow-wrap: anywhere; }
 .asc-rank {
@@ -404,6 +433,9 @@ body {
 #asc-next { margin-top: 1.8em; }
 .asc.on .asc-name { animation: slam-left 0.7s var(--out) 0.3s both; }
 .asc.on .asc-rank { animation: slam-left 0.7s var(--out) 0.42s both; }
+/* The first work and the button follow the name in, one beat apart, so nothing is on the field before it. */
+.asc.on .asc-work { animation: slam-left 0.7s var(--out) 0.54s backwards; }
+.asc.on #asc-next { animation: slam-left 0.7s var(--out) 0.66s backwards; }
 
 /* ───────── The scrolls */
 
@@ -484,12 +516,27 @@ body {
   .deck { gap: 30px; }
   .actcard { top: 16%; }
   .asc-bolt { right: -14%; top: auto; bottom: -8%; height: 58%; }
+  .asc-body { max-width: none; }
   .alt { height: min(26vh, 220px); }
 }
 @media (max-height: 520px) {
   .dlg { min-height: 104px; }
   .title-word { font-size: clamp(4rem, 30vh, 9rem); }
   .actcard-n { font-size: clamp(7rem, 52vh, 16rem); }
+  /* A phone on its side: the answers are set tighter so the stack stays clear of the top bar. */
+  .deck { gap: 18px; }
+  .choices { gap: 8px; }
+  .choice { font-size: 1rem; padding: 0.42em 0.9em 0.42em 0.5em; box-shadow: 5px 5px 0 var(--ink); }
+  /* A phone on its side: the lines under the name shrink so the name keeps most of the height. */
+  .asc-rank { font-size: clamp(1.15rem, 7.5vh, 2rem); }
+  .asc-work { margin-top: 0.6em; font-size: 1rem; }
+  #asc-next { margin-top: 0.9em; }
+}
+
+/* On a small screen the answers reach the right edge, so the altitude meter steps out while they are up. */
+.alt { transition: opacity 0.15s linear; }
+@media (max-width: 1000px), (max-height: 520px) {
+  #game:has(.choices.on) .alt { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

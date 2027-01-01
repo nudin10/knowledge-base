@@ -114,5 +114,30 @@ export const prompts = [
     "n": "18",
     "meta": "2027-01-01 · Claude Code (Fable 5.2)",
     "text": "final ask, titlecase name provided by user. once done, u can push to knwoledge base so i can see it live page"
+  },
+  {
+    "n": "19",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "i think we need some loading page as the 3d asset loads. also can u check how it looks like on the phone?"
+  },
+  {
+    "n": "20",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "one more thing is still buggy. it clips. and it appears frist before anythign else. add the same entrace aniamtion for it"
+  },
+  {
+    "n": "21",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "loading screen done as well?"
+  },
+  {
+    "n": "22",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "have u added the ascend entry to the knowledge base list?"
+  },
+  {
+    "n": "23",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "push once ur done."
   }
 ];

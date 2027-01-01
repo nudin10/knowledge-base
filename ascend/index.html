@@ -17,12 +17,35 @@
 <link rel="preload" href="assets/fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/alegreya-sans-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
+<!-- Fetched side by side from the start, instead of one after another as each file asks for the next -->
+<link rel="modulepreload" href="js/engine.js">
+<link rel="modulepreload" href="js/script.js">
+<link rel="modulepreload" href="js/prompts.js">
+<link rel="modulepreload" href="js/stage.js">
+<link rel="modulepreload" href="js/inkpass.js">
+<link rel="modulepreload" href="vendor/three/three.module.min.js">
+<link rel="preload" href="assets/img/bg-peaks.webp" as="image" type="image/webp" crossorigin>
+<link rel="preload" href="assets/img/bg-clouds.webp" as="image" type="image/webp" crossorigin>
+<link rel="preload" href="assets/img/bg-clouds-calm.webp" as="image" type="image/webp" crossorigin>
 </head>
 <body>
 
 <canvas id="stage" aria-hidden="true"></canvas>
 
-<main id="game" data-screen="title">
+<!-- Shown while the stage and the first drawings load: a bolt that fills up -->
+<div class="loader" id="loader" role="progressbar" aria-label="Loading the mountain" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="loader-field"></div>
+  <div class="loader-body">
+    <div class="loader-bolt" aria-hidden="true">
+      <svg class="loader-bolt-line" viewBox="0 0 300 800"><polygon points="196,0 34,436 150,436 62,800 284,318 162,318 258,0"/><polygon class="loader-spark" pathLength="100" points="196,0 34,436 150,436 62,800 284,318 162,318 258,0"/></svg>
+      <svg class="loader-bolt-fill" viewBox="0 0 300 800"><polygon points="196,0 34,436 150,436 62,800 284,318 162,318 258,0"/></svg>
+    </div>
+    <p class="loader-word">Gathering the storm</p>
+    <noscript><p class="loader-note">This story needs JavaScript to run.</p></noscript>
+  </div>
+</div>
+
+<main id="game" data-screen="title" inert>
 
   <!-- Progress: the act you are in and how high you have climbed -->
   <header class="hud" aria-label="Progress">

@@ -19,20 +19,58 @@ if (devMode) {
   addEventListener('unhandledrejection', (e) => report(String(e.reason?.stack || e.reason)));
 }
 
+// ── Loading screen: the bolt fills as each part arrives.
+const loader = document.getElementById('loader');
+const game = document.getElementById('game');
+const SHARE = { page: 0.1, type: 0.1, faces: 0.2, code: 0.35, paintings: 0.25 }; // rough share of the wait
+const got = { page: 0, type: 0, faces: 0, code: 0, paintings: 0 };
+const fill = (part, amount = 1) => {
+  got[part] = amount;
+  const p = Object.keys(SHARE).reduce((sum, k) => sum + SHARE[k] * got[k], 0);
+  loader.style.setProperty('--p', p.toFixed(3));
+  loader.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+};
+const settled = (promise) => Promise.resolve(promise).catch(() => {});
+fill('page'); // this file and the story are here
+
+// The typefaces and each character's first face start downloading now, alongside the 3D code.
+const type = document.fonts ? [document.fonts.load('900 1em "Big Shoulders Display"'), document.fonts.load('500 1em "Alegreya Sans"')] : [];
+const typeIn = settled(Promise.all(type)).then(() => fill('type'));
+const firstFaces = ['zeus-calm', 'talos-idle'].map((name) => new Promise((done) => {
+  const img = new Image();
+  img.onload = img.onerror = done;
+  img.src = 'assets/img/' + name + '.webp';
+}));
+const facesIn = Promise.all(firstFaces).then(() => fill('faces'));
+
 // The story still plays if the 3D stage cannot load or start.
 const idle = () => {};
-let stage = { ok: false, setScene: idle, fx: idle, resize: idle, setPaused: idle };
+let stage = { ok: false, setScene: idle, fx: idle, resize: idle, setPaused: idle, sleep: idle, ready: Promise.resolve() };
 try {
   const { createStage } = await import('./stage.js');
-  stage = createStage(document.getElementById('stage'), { reduced, ink: q.get('ink') !== '0' });
+  stage = createStage(document.getElementById('stage'), { reduced, ink: q.get('ink') !== '0', onProgress: (f) => fill('paintings', f) });
 } catch (err) {
   console.warn('3D stage unavailable:', err);
 }
+fill('code');
 document.documentElement.classList.toggle('no-webgl', !stage.ok);
 
 if (devMode) window.__stage = stage;
 const engine = createEngine({ stage, prompts, reduced });
 engine.boot();
+
+// Wait for the stage's first frame, the two typefaces and each character's
+// first face. Nothing here can hold the page for ever: after twelve seconds
+// the story opens with whatever has arrived.
+Promise.race([
+  Promise.all([settled(stage.ready).then(() => fill('paintings')), typeIn, facesIn]),
+  new Promise((r) => setTimeout(r, 12000)),
+]).then(() => {
+  document.documentElement.classList.add('ready');
+  game.inert = false;
+  loader.classList.add('done');
+  setTimeout(() => { loader.hidden = true; }, reduced ? 0 : 900);
+});
 
 if (devMode && q.has('at')) {
   engine.dev({

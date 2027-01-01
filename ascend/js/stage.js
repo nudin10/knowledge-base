@@ -41,10 +41,22 @@ const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
 function noopStage() {
   const f = () => {};
-  return { ok: false, setScene: f, fx: f, resize: f, setPaused: f, sleep: f };
+  return { ok: false, setScene: f, fx: f, resize: f, setPaused: f, sleep: f, ready: Promise.resolve() };
 }
 
-export function createStage(canvas, { reduced = false, ink: wantInk = true } = {}) {
+export function createStage(canvas, { reduced = false, ink: wantInk = true, onProgress = () => {} } = {}) {
+  // What has to arrive before the stage is worth showing: each painting, then
+  // the first drawn frame (which is also when the shaders get compiled).
+  let wanted = 1;
+  let arrived = 0;
+  let announce;
+  const ready = new Promise((r) => { announce = r; });
+  const landed = () => {
+    arrived++;
+    onProgress(Math.min(1, arrived / wanted));
+    if (arrived >= wanted) announce();
+  };
+  let drawn = false;
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -584,7 +596,8 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true } = {
   {
     const loader = new THREE.TextureLoader();
     const sheet = (file, w, h, x, y, z, { repeat = 1, flip = false, drift = 0, opacity = 1 } = {}) => {
-      const map = loader.load('assets/img/' + file);
+      wanted++;
+      const map = loader.load('assets/img/' + file, landed, undefined, landed); // a painting that fails still counts
       map.colorSpace = THREE.SRGBColorSpace;
       map.wrapS = THREE.MirroredRepeatWrapping;
       map.repeat.x = flip ? -repeat : repeat;
@@ -959,6 +972,10 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true } = {
     }
     if (inkPass) inkPass.render();
     else renderer.render(scene, camera);
+    if (!drawn) {
+      drawn = true;
+      landed();
+    }
   };
 
   const setPaused = (v) => {
@@ -989,5 +1006,5 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true } = {
   requestAnimationFrame(frame);
 
   const stats = () => ({ ink: Boolean(inkPass), dpr: renderer.getPixelRatio(), calls: renderer.info.render.calls });
-  return { ok: true, setScene, fx, resize, setPaused, sleep, stats };
+  return { ok: true, setScene, fx, resize, setPaused, sleep, stats, ready };
 }
