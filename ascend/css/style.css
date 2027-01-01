@@ -475,7 +475,7 @@ a.text-btn { display: inline-flex; align-items: center; }
 .asc { position: absolute; inset: 0; z-index: 9; overflow: hidden; display: grid; align-items: center; padding: var(--pad); }
 .asc-field { position: absolute; inset: -30% -10%; background: var(--bolt); transform: skewY(-9deg) translateY(125%); transition: transform 0.95s var(--out); }
 .asc.on .asc-field { transform: skewY(-9deg); }
-/* One bolt, cut out of the yellow in ink. It lands after the name does. */
+/* One emblem, cut out of the colour in ink: the bolt for Zeus, and in later episodes whatever belongs to that god (a scroll, a pair of dividers). It lands after the name does. */
 .asc-bolt {
   position: absolute; right: 3%; top: -6%; height: 112%; aspect-ratio: 3 / 8; pointer-events: none;
   fill: var(--ink); transform: translateY(-110%) rotate(8deg); transition: transform 0.5s var(--out) 0.35s;
@@ -624,6 +624,8 @@ a.text-btn { display: inline-flex; align-items: center; }
   .deck { gap: 30px; }
   .actcard { top: 16%; }
   .asc-bolt { right: -14%; top: auto; bottom: -8%; height: 58%; }
+  [data-episode="2"] .asc-bolt { right: -24%; bottom: -16%; } /* the scroll is wider than the bolt; keep it clear of the words */
+
   .asc-body { max-width: none; }
   .alt { height: min(26vh, 220px); }
 }

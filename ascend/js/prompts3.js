@@ -36,16 +36,6 @@ export const prompts = [
     "text": "and this will require generation. movign forward lets vary the idle pose of each gods. rn theyre just standard and doesnt really show their characteristics"
   },
   {
-    "n": "44",
-    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
-    "text": "when will the img quota resets?"
-  },
-  {
-    "n": "45",
-    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
-    "text": "btw, distill the essence of how we desing the story, chracters, how to write dialogues, how to build assets, etc so any other agent can continue working with consistent output. make it stragithforward, conciese."
-  },
-  {
     "n": "46",
     "meta": "2027-01-01 · Claude Code (Fable 5.2)",
     "text": "u can push current work"
@@ -56,13 +46,23 @@ export const prompts = [
     "text": "recent character improvements made athena referencing her lore too much. some additions are good. but dont force it"
   },
   {
-    "n": "48",
-    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
-    "text": "can we have the ascend series as one item in the knowledge base lsit? make teach episode as chidlrens of the item"
-  },
-  {
     "n": "49",
     "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "yes"
+  },
+  {
+    "n": "50",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "make them collapsable, and collapsed by default. also make sure any prompt not directly related to the ascend game isnt included in the final prompt share"
+  },
+  {
+    "n": "51",
+    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
+    "text": "btw the final card, rn all episodes have lightning bolt even when im tlakign to a different god. have them follow what god im talkign in the episode"
+  },
+  {
+    "n": "52",
+    "meta": "2027-01-02 · Claude Code (Fable 5.2)",
     "text": "yes"
   }
 ];

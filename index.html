@@ -42,8 +42,18 @@ a.card:hover, a.card:focus-visible { border-color: var(--after); transform: tran
 .card .arrow { color: var(--after); font-family: var(--font-mono); }
 .tag { display: inline-block; vertical-align: middle; margin-left: 8px; font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .12em; padding: 2px 8px; border-radius: 999px; }
 .tag.draft { color: #e3cf5a; border: 1px solid #e3cf5a; background: rgba(227,207,90,.14); }
-/* A series: one card, with a row for each part. */
-.parts { list-style: none; margin: 16px -10px -8px; }
+/* A series: one card that opens to show a row for each part. Closed until asked. */
+.series { padding: 0; }
+.series summary { display: block; padding: 22px 26px; cursor: pointer; border-radius: var(--radius); list-style: none; }
+.series summary::-webkit-details-marker { display: none; }
+.series summary:focus-visible { outline: 2px solid var(--after); outline-offset: -2px; }
+.series:not([open]):hover { border-color: var(--after); transform: translateY(-2px); }
+.series h2 { display: flex; align-items: center; gap: 10px; }
+.series .count { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px; }
+.series .chev { margin-left: auto; width: 12px; height: 12px; border-right: 2px solid var(--after); border-bottom: 2px solid var(--after); transform: translateY(-3px) rotate(45deg); transition: transform .2s; }
+.series[open] .chev { transform: translateY(3px) rotate(225deg); }
+.series .about { display: block; font-size: 16px; line-height: 1.5; color: var(--fg-2); }
+.parts { list-style: none; margin: -6px 16px 14px; }
 .parts a {
   display: grid; grid-template-columns: 2.4em 1fr auto; align-items: baseline; gap: 0 10px; padding: 13px 10px;
   border-top: 1px solid var(--border); border-radius: 0; text-decoration: none; color: inherit; transition: background-color .15s;
@@ -78,10 +88,12 @@ a.card:hover, a.card:focus-visible { border-color: var(--after); transform: tran
       </a>
     </li>
     <li>
-      <!-- A series. Add a new <li> to .parts for each episode. -->
-      <section class="card" aria-labelledby="ascend-h">
-        <h2 id="ascend-h">Ascend</h2>
-        <p>A visual novel series about starting to build with AI agents. Ten minutes an episode, and it works on a phone.</p>
+      <!-- A series. Add a new <li> to .parts for each episode, and count it in the summary. -->
+      <details class="card series">
+        <summary>
+          <h2>Ascend <span class="count">3 episodes</span> <span class="chev" aria-hidden="true"></span></h2>
+          <span class="about">A visual novel series about starting to build with AI agents. Ten minutes an episode, and it works on a phone.</span>
+        </summary>
         <ol class="parts">
           <li>
             <a href="ascend/">
@@ -105,7 +117,8 @@ a.card:hover, a.card:focus-visible { border-color: var(--after); transform: tran
             </a>
           </li>
         </ol>
-      </section>
+      </details>
+
     </li>
 
   </ul>

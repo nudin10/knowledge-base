@@ -26,11 +26,6 @@ export const prompts = [
     "text": "Look at mnemo-calm.jpg in this folder. Use it as the reference image with your image generation tool. Generate one new image of exactly the same character in exactly the same art style: same face, same long straight silver-white hair with the thin braid at the front, same thin silver diadem with the small crescent, same deep indigo peplos pinned with round silver brooches, same rose-pink sash, same thin silver bangles, same glowing pale rose-pink eyes, same thick black ink outlines and hard cel shading, same plain flat pure green background, same waist-up framing and same size in the frame, portrait 3:4. Do not write code to draw it and do not run any shell commands; only generate the image. Only this changes: she lifts one eyebrow and raises one index finger beside her shoulder, as if correcting someone on a date, lips pressed together, plainly unimpressed. Her other hand still holds the rolled scroll against her chest."
   },
   {
-    "n": "33",
-    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
-    "text": "oh sry im here so u can close the ngrok"
-  },
-  {
     "n": "34",
     "meta": "2027-01-01 · Claude Code (Fable 5.2)",
     "text": "i think u can assume that users have progressed lienarly so no more need to tell them how to set up agents. and id like the episodes to be navigable at the start of each episode only. its a dropdown since were going to have mroe episodes"
@@ -59,11 +54,6 @@ export const prompts = [
     "n": "39",
     "meta": "2027-01-01 · Claude Code (Fable 5.2)",
     "text": "i think we can also consider using webgpu over webgl"
-  },
-  {
-    "n": "40",
-    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
-    "text": "did u spawn hundereds of test browsers lol"
   },
   {
     "n": "A8",

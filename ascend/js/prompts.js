@@ -131,11 +131,6 @@ export const prompts = [
     "text": "loading screen done as well?"
   },
   {
-    "n": "22",
-    "meta": "2027-01-01 · Claude Code (Fable 5.2)",
-    "text": "have u added the ascend entry to the knowledge base list?"
-  },
-  {
     "n": "23",
     "meta": "2027-01-01 · Claude Code (Fable 5.2)",
     "text": "push once ur done."
