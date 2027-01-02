@@ -17,7 +17,7 @@ const BEFORE = { floor: null, heap: 'heap', plan: 'clear', build: 'plan3', after
 
 export const FLOOR_Y = 40;
 
-export function buildFloor({ M, toon, box, cyl, ink, flat, column, pediment, crumple, makeTower, makeShrine, rng, expoOut, reduced, portrait }) {
+export function buildFloor({ M, toon, box, cyl, ink, flat, column, pediment, crumple, makeTower, makeShrine, rng, expoOut, reduced, portrait, finished = false }) {
   const g = new THREE.Group();
   g.position.set(0, FLOOR_Y, 0);
   g.visible = false;
@@ -526,11 +526,17 @@ export function buildFloor({ M, toon, box, cyl, ink, flat, column, pediment, cru
   const wide = () => ({ p: [portrait() ? 0 : -2, FLOOR_Y + (portrait() ? 10 : 7), portrait() ? 60 : 31], t: [0, FLOOR_Y + (portrait() ? -1 : 4.2), 0] });
   return {
     g,
+    // For a later episode that adds to the finished town (see road.js).
+    parts: { well, house, slabs: [...slabsA, ...slabsB], ticks, seals },
     has: (name) => name in BEFORE,
     // Camera positions, in the stage's own coordinates.
+
     shots: {
+      // The title screen: the empty floor, up and to the right of the words.
+      'cover:floor': () => ({ p: [portrait() ? 0 : -8, FLOOR_Y + (portrait() ? 13 : 6), portrait() ? 38 : 34], t: [portrait() ? 0 : -9, FLOOR_Y + (portrait() ? -7 : -1), 0] }),
       floor: wide,
       heap: wide,
+
       plan: () => ({ p: [portrait() ? 1.5 : 0, FLOOR_Y + (portrait() ? 44 : 23), portrait() ? 46 : 22], t: [portrait() ? 1.5 : 1, FLOOR_Y + (portrait() ? -16 : -5), 0.5] }),
       build: () => ({ p: [portrait() ? 4 : -1, FLOOR_Y + (portrait() ? 25 : 11), portrait() ? 56 : 25], t: [portrait() ? 4 : 2.5, FLOOR_Y + (portrait() ? -13 : -2.5), 1.5] }),
 
@@ -540,7 +546,10 @@ export function buildFloor({ M, toon, box, cyl, ink, flat, column, pediment, cru
     },
     // A scene opening: the floor is put as it should be by then.
     enter(name) {
-      if (name === 'floor') reset();
+      // `finished`: a later episode that only visits. The three steps are always standing.
+      if (finished) upTo(done.has('future') ? 'future' : 'check3');
+      else if (name === 'floor') reset();
+
       else if (BEFORE[name]) upTo(BEFORE[name]);
     },
     fx(name, t) {

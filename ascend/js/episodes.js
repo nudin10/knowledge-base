@@ -4,6 +4,10 @@ export const EPISODES = [
   { n: 1, numeral: 'I', title: 'The first climb', href: './' },
   { n: 2, numeral: 'II', title: 'The day after', href: '2/' },
   { n: 3, numeral: 'III', title: 'Something larger', href: '3/' },
+  // `draft: true` on a line lists that episode only on its own title screen, so it can be played before it is published.
+  { n: 4, numeral: 'IV', title: 'The road down', href: '4/' },
+
+
 
 ];
 
@@ -29,6 +33,7 @@ export function episodeMenu(root, current) {
   list.id = 'ep-list';
   list.hidden = true;
   for (const e of EPISODES) {
+    if (e.draft && e !== here) continue;
     const a = el('a');
     a.href = e.href;
     if (e === here) a.setAttribute('aria-current', 'page');

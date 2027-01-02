@@ -605,9 +605,9 @@ export function createEngine({ stage, prompts, reduced, ep }) {
     state.name = properName(name);
     state.domain = domain;
     // Every episode's save is the same reader, so each one that exists takes the change.
-    for (const e of EPISODES) {
-      const key = `ascend.v${e.n}`;
+    for (const key of new Set([KEY, ...EPISODES.map((e) => `ascend.v${e.n}`)])) {
       const s = read(key);
+
       if (!s || !s.name) continue;
       try { localStorage.setItem(key, JSON.stringify({ ...s, name: state.name, domain: state.domain })); } catch { /* private mode */ }
     }

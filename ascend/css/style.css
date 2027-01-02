@@ -33,6 +33,7 @@
   --verdigris: oklch(0.83 0.13 168);
   --rose: oklch(0.79 0.135 358); /* Mnemosyne's colour, as verdigris is Talos's */
   --steel: oklch(0.83 0.095 245); /* Athena's */
+  --saffron: oklch(0.8 0.15 58); /* Hermes's */
   --ep: var(--bolt); /* the accent of the episode being played */
 
   --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
@@ -195,11 +196,14 @@ body {
 .ready .title-word { animation: slam-left 0.8s var(--out) 0.12s both; }
 .title-sub {
   margin: clamp(18px, 3.4vh, 34px) 0 clamp(18px, 3vh, 30px); max-width: 24ch; text-wrap: balance;
-  font: 500 clamp(1.2rem, 1.05rem + 0.8vw, 1.7rem)/1.28 var(--body); color: var(--paper);
+  font: 500 clamp(1.2rem, 1.05rem + 0.8vw, 1.7rem)/1.28 var(--body); color: var(--paper); text-shadow: 0 1px 0 var(--ink), 0 0 0.6em var(--ink);
 }
 .title-actions { display: flex; align-items: center; gap: 1.2em; flex-wrap: wrap; }
 /* Episode two: the numeral beside the word, and a line about where the reader stands. */
 .title-num { color: var(--bolt); text-shadow: 0.05em 0.05em 0 var(--ink); }
+/* With a numeral the word is longer: a little smaller on a narrow screen, and never broken in two. */
+[data-episode]:not([data-episode="1"]) .title-word { font-size: clamp(4.2rem, 22vw, 13.5rem); white-space: nowrap; }
+
 .title-note { margin: 0 0 clamp(16px, 2.6vh, 26px); max-width: 34ch; font: 500 clamp(1.02rem, 0.96rem + 0.3vw, 1.2rem)/1.38 var(--body); color: var(--lilac); text-shadow: 0 1px 0 var(--ink); }
 .title-note b { color: var(--paper); font-weight: 800; }
 .title-note a { color: var(--paper); font-weight: 800; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
@@ -290,7 +294,7 @@ a.text-btn { display: inline-flex; align-items: center; }
 .sprite img { transition: opacity 0.12s linear; }
 .sprite img.show { opacity: 1; transition: none; }
 .sprite.swap { animation: face 0.3s var(--out); }
-.sprite:is([data-who="zeus"], [data-who="mnemo"], [data-who="athena"]) { right: max(1vw, calc(50% - 640px)); transform: translateX(34%) skewX(-8deg); }
+.sprite:is([data-who="zeus"], [data-who="mnemo"], [data-who="athena"], [data-who="hermes"]) { right: max(1vw, calc(50% - 640px)); transform: translateX(34%) skewX(-8deg); }
 .sprite[data-who="talos"] { left: max(0vw, calc(50% - 650px)); height: min(84vh, 900px); height: min(84dvh, 900px); transform: translateX(-34%) skewX(8deg); }
 .sprite.on { opacity: 1; transform: scale(0.97); }
 .sprite.on.speaking { transform: none; z-index: 1; filter: drop-shadow(12px 14px 0 oklch(0.13 0.05 285 / 0.5)); }
@@ -334,7 +338,7 @@ a.text-btn { display: inline-flex; align-items: center; }
   background: var(--ink);
   animation: tick 0.75s steps(1) infinite;
 }
-.watch .sprite:is([data-who="zeus"], [data-who="mnemo"], [data-who="athena"]).on { transform: translateX(60%); opacity: 0; }
+.watch .sprite:is([data-who="zeus"], [data-who="mnemo"], [data-who="athena"], [data-who="hermes"]).on { transform: translateX(60%); opacity: 0; }
 .watch .sprite[data-who="talos"].on { transform: translateX(-60%); opacity: 0; }
 
 /* ───────── Cut-in */
@@ -391,6 +395,7 @@ a.text-btn { display: inline-flex; align-items: center; }
 .dlg[data-who="talos"] { --who: var(--verdigris); }
 .dlg[data-who="mnemo"] { --who: var(--rose); }
 .dlg[data-who="athena"] { --who: var(--steel); }
+.dlg[data-who="hermes"] { --who: var(--saffron); }
 .dlg::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: var(--ink); border: 3px solid var(--paper); box-shadow: 10px 10px 0 var(--who);
@@ -504,6 +509,7 @@ a.text-btn { display: inline-flex; align-items: center; }
 /* Episode two ends in Mnemosyne's colour: the entry she writes in her archive. */
 [data-episode="2"] { --ep: var(--rose); }
 [data-episode="3"] { --ep: var(--steel); }
+[data-episode="4"] { --ep: var(--saffron); }
 [data-episode]:not([data-episode="1"]) .asc-field { background: var(--ep); }
 [data-episode]:not([data-episode="1"]) .asc-rank { color: var(--ep); }
 [data-episode]:not([data-episode="1"]) .slab-ink { color: var(--paper); }
@@ -589,6 +595,8 @@ a.text-btn { display: inline-flex; align-items: center; }
 .log-list li[data-who="talos"] b { color: var(--verdigris); }
 .log-list li[data-who="mnemo"] b { color: var(--rose); }
 .log-list li[data-who="athena"] b { color: var(--steel); }
+.log-list li[data-who="hermes"] b { color: var(--saffron); }
+
 
 .log-list li[data-who="you"] b { color: var(--paper); }
 .log-list li[data-who="you"] { color: var(--lilac); }
@@ -616,10 +624,10 @@ a.text-btn { display: inline-flex; align-items: center; }
 /* ───────── Phones held upright */
 
 @media (max-aspect-ratio: 4/5) {
-  .sprite:is([data-who="zeus"], [data-who="mnemo"], [data-who="athena"]) { right: -19vw; height: 76vh; height: 76dvh; }
+  .sprite:is([data-who="zeus"], [data-who="mnemo"], [data-who="athena"], [data-who="hermes"]) { right: -19vw; height: 76vh; height: 76dvh; }
   .sprite[data-who="talos"] { left: -20vw; height: 72vh; height: 72dvh; }
   /* Only one of them fits on a phone: whoever is not speaking steps back. */
-  .sprite:is([data-who="zeus"], [data-who="mnemo"], [data-who="athena"]).on:not(.speaking) { transform: translateX(34%) scale(0.92); }
+  .sprite:is([data-who="zeus"], [data-who="mnemo"], [data-who="athena"], [data-who="hermes"]).on:not(.speaking) { transform: translateX(34%) scale(0.92); }
   .sprite[data-who="talos"].on:not(.speaking) { transform: translateX(-30%) scale(0.9); }
   .deck { gap: 30px; }
   .actcard { top: 16%; }

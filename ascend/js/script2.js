@@ -13,6 +13,7 @@ export const EP = {
   from: 'ascend.v1', // name, field and first work carry over from here
   start: 'act1',
   faces: ['talos-idle', 'mnemo-calm', 'zeus-calm'],
+  cover: 'spring', // what the title screen looks at
 };
 
 export const SUMMIT = 2917;
@@ -48,16 +49,16 @@ export const story = [
   { act: 2, id: 'act2', title: 'The spring', scene: 'spring', alt: SPRING },
   { when: ['thing', '*'], s: 'mnemo', enter: ['mnemo'], t: '{name}. God of {Domain} since last night. First work, down among the mortals: {thing}.' },
   { when: ['thing', ''], s: 'mnemo', enter: ['mnemo'], t: '{name}. God of {Domain} since last night. I have the entry here.' },
-  { s: 'mnemo', t: 'I am Mnemosyne. I keep this spring, and I keep everything on this mountain that was ever written down.' },
+  { s: 'mnemo', t: 'I am Mnemosyne. Mind the tablets, the ink on last century is still wet. I keep this spring, and everything on this mountain that was ever written down.' },
   { when: ['why', 'forge'], s: 'mnemo', t: 'You told Zeus you wanted to learn the forge. He talked you out of it in under a minute. I timed him.' },
   { when: ['why', 'everyone'], s: 'mnemo', t: 'You told Zeus that everyone said you should learn. I have the list of everyone. It is four people.' },
-  { when: ['why', 'make'], s: 'mnemo', t: 'You told Zeus you just wanted to make things. I wrote that down. It was the most sensible thing said on that terrace all week.' },
-  { when: ['sundial', 'thanked'], s: 'mnemo', e: 'stern', t: 'You also thanked an automaton for a sundial at midnight. I wrote that down as well.' },
-  { when: ['sundial', 'asked'], s: 'mnemo', e: 'warm', t: 'And you asked Talos how it knew its sundial worked. Very few people ask. I wrote that down as well.' },
+  { when: ['why', 'make'], s: 'mnemo', t: 'You told Zeus you just wanted to make things. I wrote that down. Nobody has said anything that short on his terrace in an age.' },
+  { when: ['sundial', 'thanked'], s: 'mnemo', e: 'warm', t: 'You also thanked Talos for a sundial at midnight. It stood a little straighter for an hour afterwards, and it could not have told you why.' },
+  { when: ['sundial', 'asked'], s: 'mnemo', e: 'warm', t: 'And you asked Talos how it knew its sundial worked. I have whole shelves that begin with somebody not asking.' },
   { when: ['sundial', 'shown'], s: 'mnemo', e: 'warm', t: 'And when Talos offered you a sundial at midnight, you said “show me”. I wrote that down as well.' },
   { choice: [
     { t: 'You remember all of that?', r: [
-      { s: 'mnemo', t: 'I remember everything. It is less pleasant than it sounds.' },
+      { s: 'mnemo', t: 'Everything, down to the nectar on Zeus’s sleeve. It is less pleasant than it sounds.' },
     ] },
     { t: 'Zeus said you might mention a couch.', r: [
       { s: 'mnemo', e: 'stern', t: 'Three of his own family tied him to it, and Thetis had to fetch a giant with a hundred hands to undo the knots. He tells it differently.' },
@@ -66,23 +67,22 @@ export const story = [
   ] },
   { s: 'mnemo', e: 'stern', enter: ['talos'], t: 'He also told you Hephaestus took nine years to learn the forge. It was eleven. He rounds down when a story is going well.' },
   { choice: [{ t: 'Talos has forgotten me. Can you mend it?' }] },
-  { s: 'mnemo', t: 'No, because nothing is broken. It was made without a memory, and nobody can pour one in afterwards.' },
+  { s: 'mnemo', t: 'There is nothing to mend. It was cast without a memory, poor thing, and every morning is its first.' },
   { s: 'mnemo', t: 'Mortals who drink from this spring remember. Talos cannot drink.' },
   { s: 'talos', t: 'I have tried. It runs straight through.' },
-  { s: 'mnemo', t: 'It can read, though, faster than anything alive, and it believes what it reads. So you leave it something to read.' },
-  { s: 'mnemo', t: 'Every time it wakes, before anything else, it looks for a tablet in the place where it works. If there is one, it reads that first.' },
-  { s: 'mnemo', t: "If there isn't one, it starts from nothing, which is what you saw on the terrace." },
+  { s: 'mnemo', t: 'It can read, though, faster than anything alive, and it believes what it reads.' },
+  { s: 'mnemo', t: 'So you leave a tablet in the place where it works. Every time it wakes, it reads that before it touches anything else.' },
   { choice: [
     { t: 'What goes on the tablet?' },
     { t: "Couldn't it just read everything we said yesterday?", r: [
-      { s: 'mnemo', t: 'It could, and the whole morning would go on yesterday. It can only hold so much in its head at once, and what went in first is the first to slip.' },
+      { s: 'mnemo', t: 'It could, and the whole morning would go on yesterday. Hand it a full ledger and the first page has slipped before it reaches the last.' },
       { s: 'talos', t: 'This is true. I am told I become vague.' },
     ] },
   ] },
 
   // ───────────────────────────── Act 3
   { act: 3, id: 'act3', title: 'The tablet', scene: 'tablet', alt: SPRING },
-  { s: 'mnemo', enter: ['mnemo', 'talos'], t: "You won't carve it yourself. Talos will. You say what belongs on it, and afterwards you read what it wrote." },
+  { s: 'mnemo', enter: ['mnemo', 'talos'], t: 'Here is blank clay. Talos will do the carving, its hand is neater than either of ours. You say what belongs on it, and you read it afterwards.' },
   { label: 'carve' },
   { choice: [
     { t: 'Everything. Every word we said yesterday.', go: 'long', once: true },
@@ -93,18 +93,18 @@ export const story = [
   { s: 'talos', work: true, t: 'Carving everything.' },
   { fx: 'tabletlong', wait: 2400 },
   { s: 'talos', t: 'Done. It comes to four hundred lines.' },
-  { s: 'mnemo', e: 'stern', t: 'And tomorrow it will read four hundred lines before it lifts a finger, and the first forty will have slipped by the end. Shorter.' },
+  { s: 'mnemo', t: 'Tomorrow it would read all four hundred before it lifted a finger, and the first forty would be gone by the last. Try it shorter.' },
   { go: 'carve' },
   { label: 'brilliant' },
   { s: 'talos', work: true, t: 'Carved. “Be brilliant. Make no mistakes.” I will do both.' },
-  { s: 'mnemo', t: 'It was already trying to do both. You have given it nothing it can use.' },
+  { s: 'mnemo', t: 'It was already trying to do both, bless it. Give it something it can check.' },
   { go: 'carve' },
   { label: 'good' },
   { fx: 'tablet', wait: 2000 },
   { s: 'talos', work: true, t: 'Carving. One. This is a shrine for travellers caught in storms. It holds six.' },
   { s: 'talos', work: true, t: 'Two. To check it, stand six inside and pour water on the roof.' },
   { s: 'talos', work: true, t: 'Three. {name} likes plain words and small steps, and wants to be asked before anything large. Done.' },
-  { s: 'mnemo', t: 'Three things, then. What it is, how to check it still works, and how you like to work. Anything else it can find by looking.' },
+  { s: 'mnemo', t: 'What it is, how to check it still works, and how you like to work. Anything else it can find by looking.' },
   { s: 'mnemo', t: 'Now send it away and call it back.' },
   { choice: [{ t: "Talos, that's all for today." }] },
   { leave: ['talos'], wait: 1300 },
@@ -114,21 +114,21 @@ export const story = [
   { s: 'talos', t: 'Hello, {name}. Shall we carry on from where we stopped?' },
   { choice: [
     { t: 'Hello, Talos.', r: [
-      { s: 'mnemo', e: 'warm', t: "It still doesn't remember you. It does know who you are and what you were doing, and on a working morning that is all you need from it." },
+      { s: 'mnemo', e: 'warm', t: "It still doesn't remember you. It knows your name and what you were building, and on a working morning I would call that plenty." },
     ] },
     { t: "That's it? That's the whole trick?", r: [
       { s: 'mnemo', e: 'warm', t: 'That is all of it. It took Zeus a hundred years to come and ask me.' },
     ] },
   ] },
-  { s: 'mnemo', t: 'Two rules for the tablet. Keep it short: if it is longer than you would read yourself, have it cut down.' },
-  { s: 'mnemo', t: 'And keep it true. When something changes, have Talos change the tablet before you send it off for the night.' },
+  { s: 'mnemo', t: 'If that tablet ever grows longer than you would read yourself, have Talos cut it down. My daughters keep notes the size of doors and wonder why nobody reads them.' },
+  { s: 'mnemo', t: 'And when something changes, have Talos change the tablet before you send it off for the night.' },
   { s: 'mnemo', e: 'stern', cut: true, t: 'A tablet that is wrong is worse than no tablet, because Talos will believe every word of it.' },
-  { s: 'mnemo', t: 'You will also catch yourself telling it the same thing for the second time. When you do, stop, and have it carve that instead.' },
+  { s: 'mnemo', t: 'If you hear yourself telling it the same thing twice, stop, and have it carve that instead.' },
   { choice: [{ t: 'The tablet is down here, and Talos works up on the mountain.' }] },
   { s: 'talos', t: 'I could climb down to read it each morning. It is four thousand steps. I counted them on the way, and I will not remember the count.' },
-  { s: 'mnemo', t: "You won't have to. A tablet is no use to anyone in my cave. It belongs beside the work, so I will give it a twin." },
+  { s: 'mnemo', t: 'Four thousand steps is no way to begin a morning. A tablet belongs beside the work, so I will give this one a twin.' },
   { fx: 'bind', wait: 2000 },
-  { s: 'mnemo', t: 'There. The twin stands beside your shrine now. Wherever Talos wakes to work, the tablet for that work is the first thing in front of it.' },
+  { s: 'mnemo', t: 'There. The twin stands beside your shrine, and it is the first thing Talos sees when it wakes there.' },
   { s: 'mnemo', t: 'Among the mortals you get this without a spell. The notes sit in the folder with the work, and each thing you build has its own.' },
 
 
@@ -157,17 +157,17 @@ export const story = [
   { s: 'talos', work: true, t: 'Rebuilding. The tablet says it holds six. It does not say how many columns.' },
   { fx: 'rebuild', wait: 3600 },
   { s: 'talos', t: 'Done. I chose seven columns. The roof leans, but it leans with confidence.' },
-  { s: 'mnemo', t: 'This is the other half of its forgetting. It keeps nothing it replaces. The shrine you had this morning is gone, and that is its best guess at it.' },
+  { s: 'mnemo', t: 'It keeps nothing it builds over. The shrine you had this morning is gone, and those seven columns are its best guess at it.' },
   { choice: [{ t: 'Did anybody seal the real one?' }] },
   { s: 'mnemo', t: 'No. But I was standing here, and I remember it to the last stone.' },
   { fx: 'restore', wait: 2100 },
   { s: 'mnemo', t: "There. Four columns, room for six, a roof that holds. Down among the mortals I won't be standing behind you." },
-  { s: 'mnemo', t: 'So from now on, whenever something works, have Talos seal it. A seal is a copy of everything exactly as it stands, with one line saying what it was.' },
+  { s: 'mnemo', t: 'So whenever something works, have Talos seal it: a copy of everything exactly as it stands, with one line saying what it was.' },
   { label: 'sealq' },
   { choice: [
     { t: 'Talos, seal it.', go: 'sealed' },
     { t: 'How often should I seal?', once: true, go: 'sealq', r: [
-      { s: 'mnemo', t: 'Whenever it works and you would be sorry to lose it. It costs you one sentence. Nearly everyone seals too seldom, and they find that out exactly once.' },
+      { s: 'mnemo', t: 'Whenever it works and you would be sorry to lose it. It costs you one sentence. I keep a long shelf of people who sealed too seldom, and each of them is on it once.' },
     ] },
   ] },
   { label: 'sealed' },
@@ -175,7 +175,7 @@ export const story = [
   { fx: 'seal', wait: 1700 },
   { s: 'talos', t: 'Sealed.' },
 
-  { s: 'mnemo', t: 'Good. Now let it have its lighthouse.' },
+  { s: 'mnemo', t: 'Now let it have its lighthouse. It has wanted one since yesterday.' },
   { choice: [{ t: 'Talos, build the lighthouse.' }] },
   { s: 'talos', work: true, t: 'Building. With enthusiasm.' },
   { fx: 'lighthouse', wait: 2400 },
@@ -185,27 +185,27 @@ export const story = [
   { s: 'talos', t: 'Restored. Four columns, room for six, and the roof holds. There is no lighthouse.' },
   { s: 'talos', t: 'I will remember it fondly.' },
   { s: 'mnemo', e: 'warm', t: "It won't." },
-  { s: 'mnemo', t: 'Count the columns. This morning it took a rebuild and a Titaness to get that shrine back. Just now it took one sentence.' },
+  { s: 'mnemo', t: 'Count the columns. This morning it took a rebuild and a Titaness to get that shrine back, and just now it took one sentence.' },
   { s: 'mnemo', t: 'So it can try anything now, and so can you. The worst that can happen costs you that sentence.' },
 
   { s: 'mnemo', t: "And when what comes back is wrong, you don't have to argue it back into shape. Go back to the seal and ask again, more clearly." },
 
-  { s: 'mnemo', t: 'One last thing. Late in a long day it starts to lose the morning, and you will notice it going in circles.' },
-  { s: 'mnemo', t: "Don't argue with it. Send it away, call it back, and let it read the tablet fresh." },
+  { s: 'mnemo', t: 'Late in a long day it starts to lose the morning, and you will see it going in circles. I have watched Zeus argue with it until dawn.' },
+  { s: 'mnemo', t: 'Send it away instead, call it back, and let it read the tablet fresh.' },
 
   // ───────────────────────────── Act 5
   { act: 5, id: 'act5', title: 'The second trial', scene: 'spring', alt: SPRING },
-  { s: 'mnemo', enter: ['mnemo'], t: 'That is everything I have for you today. You have heard it, which I am sorry to say is different from having done it.' },
+  { s: 'mnemo', enter: ['mnemo'], t: 'I have three centuries of boundary disputes to seal before dusk, so that is all from me. You have heard it, which I am sorry to say is different from having done it.' },
   { when: ['thing', '*'], s: 'mnemo', t: '{Thing} is sitting in a folder down among the mortals, with no tablet beside it and no seal on it.' },
   { when: ['thing', ''], s: 'mnemo', t: 'Whatever you made yesterday is sitting in a folder down among the mortals, with no tablet beside it and no seal on it.' },
   { choice: [
-    { t: "I'll go and put that right.", r: [{ s: 'mnemo', e: 'warm', t: "Good. It's a quarter of an hour, and your agent does most of it." }] },
+    { t: "I'll go and put that right.", r: [{ s: 'mnemo', e: 'warm', t: "It's a quarter of an hour, and your agent does most of it." }] },
     { t: 'Does it have to be today?', r: [{ s: 'mnemo', t: "No. But today you still remember what you built and why, and next week you'll remember less. I would know." }] },
   ] },
   { label: 'trial' },
   { trial: true, id: 'trialcard', scene: 'spring', alt: SPRING, yes: 'back', no: 'notyet' },
   { label: 'notyet' },
-  { s: 'mnemo', enter: ['mnemo'], t: "It will keep. I'll be here. I am always here." },
+  { s: 'mnemo', enter: ['mnemo'], t: 'It will keep. I have the boundary disputes to get through, so you will find me here.' },
   { go: 'trial' },
 
   // ───────────────────────────── The entry
@@ -215,11 +215,10 @@ export const story = [
   { when: ['made', '*'], s: 'mnemo', t: '{Made}. I have written it down.' },
   { s: 'mnemo', t: 'When you called your agent back, did it know where it was?' },
   { choice: [
-    { t: 'Yes. It read the notes first.', r: [{ s: 'mnemo', e: 'warm', t: 'Then it works. Keep it short and keep it true.' }] },
+    { t: 'Yes. It read the notes first.', r: [{ s: 'mnemo', e: 'warm', t: 'Then it works. I have written that down too, with the date.' }] },
     { t: 'Mostly. It got one thing wrong.', r: [{ s: 'mnemo', t: 'Then one line of your notes is wrong or missing. Have it fixed today, while you still know which line.' }] },
   ] },
-  { s: 'mnemo', t: "Zeus raised you for doing the work once. I don't raise anyone. I only write down what happened." },
-  { s: 'mnemo', e: 'warm', t: 'So: {name}, God of {Domain}, came back the day after. There are fewer of those in here than you would think.' },
+  { s: 'mnemo', e: 'warm', t: 'Here is the entry: {name}, God of {Domain}, came back the day after. There are fewer of those in here than you would think.' },
   { ascend: true, id: 'ending', scene: 'archive', fx: 'entry', after: 'archive', work: 'made' },
 
   // ───────────────────────────── Epilogue
@@ -234,7 +233,8 @@ export const story = [
 export const TRIAL = {
   who: 'mnemo',
   e: 'warm',
-  say: "None of this is hard, and your agent does most of it. Your part is to read what it writes and say whether it's true. I'll be here when you're done.",
+  say: "Your agent does most of this. Your part is to read what it writes and say whether it's true. I'll be at the spring when you're done.",
+
 };
 
 // The prompt the reader pastes into their own agent, in yesterday's folder.

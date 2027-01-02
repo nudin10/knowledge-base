@@ -44,13 +44,13 @@ function noopStage() {
   return { ok: false, setScene: f, fx: f, resize: f, setPaused: f, sleep: f, ready: Promise.resolve() };
 }
 
-export function createStage(canvas, { reduced = false, ink: wantInk = true, onProgress = () => {}, episode = 1, sets = {} } = {}) {
+export function createStage(canvas, { reduced = false, ink: wantInk = true, onProgress = () => {}, episode = 1, sets = {}, cover = '' } = {}) {
   // Episode one is a night storm. Episode two is the morning after, with a second
   // set inside the mountain (the spring). Episode three is a gold afternoon, with
   // a set of its own that arrives as `sets.floor` (see floor.js).
   const day = episode >= 2;
   const ep2 = episode === 2;
-  const ep3 = episode === 3;
+  const ep3 = episode >= 3; // the draft of episode four borrows this afternoon until it has a sky of its own
   // What has to arrive before the stage is worth showing: each painting, then
   // the first drawn frame (which is also when the shaders get compiled).
   let wanted = 1;
@@ -1073,6 +1073,9 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
     tablet: () => ({ p: [0, CAVE_Y + 5.4, portrait() ? -5 : -7.5], t: [0, CAVE_Y + (portrait() ? -1.2 : 4.9), -24.6] }),
 
     archive: () => ({ p: [0, CAVE_Y + 12, portrait() ? 38 : 26], t: [0, CAVE_Y + 12, WALL_Z] }),
+    // Episode two's title screen: the spring, up and to the right of the words.
+    'cover:spring': () => ({ p: [portrait() ? 0 : -6, CAVE_Y + (portrait() ? 12 : 10), portrait() ? 34 : 24], t: [portrait() ? 0 : -11, CAVE_Y + (portrait() ? -8 : -3.5), -16] }),
+
   };
   if (agora) Object.assign(shots, agora.shots);
   function ledgeShot(i, side) {
@@ -1703,9 +1706,20 @@ export function createStage(canvas, { reduced = false, ink: wantInk = true, onPr
   }
 
   resize();
+  // The title screen opens on the episode's own setting, not on the same mountain every time.
   current = 'title';
   moveTo('title', 0);
+  if (cover && shots[cover]) {
+    setScene(cover, { instant: true });
+    // Framed for the title: the setting sits up and to the right, clear of the words.
+    if (shots['cover:' + cover]) {
+      moveTo('cover:' + cover, 0);
+      current = 'cover';
+    }
+  }
+
   requestAnimationFrame(frame);
+
 
   const stats = () => ({ ink: Boolean(inkPass), dpr: renderer.getPixelRatio(), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, w: renderer.domElement.width, h: renderer.domElement.height });
   // Dev: what one frame really costs. Reading a pixel back makes the GPU finish

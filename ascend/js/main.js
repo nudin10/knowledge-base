@@ -55,9 +55,15 @@ let stage = { ok: false, setScene: idle, fx: idle, resize: idle, setPaused: idle
 try {
   const { createStage } = await import('./stage.js');
   // An episode with a 3D set of its own brings it along.
-  const sets = episode === 3 ? { floor: (await import('./floor.js')).buildFloor } : {};
+  let sets = {};
+  if (episode >= 3) {
+    // Episode four's set is episode three's finished town with a road added.
+    sets = { floor: episode === 3 ? (await import('./floor.js')).buildFloor : (await import('./road.js')).buildRoad };
+
+  }
+
   performance.mark('stage-code');
-  stage = createStage(document.getElementById('stage'), { reduced, episode, sets, ink: q.get('ink') !== '0', onProgress: (f) => fill('paintings', f) });
+  stage = createStage(document.getElementById('stage'), { reduced, episode, sets, cover: ep.EP.cover, ink: q.get('ink') !== '0', onProgress: (f) => fill('paintings', f) });
 
 } catch (err) {
   console.warn('3D stage unavailable:', err);

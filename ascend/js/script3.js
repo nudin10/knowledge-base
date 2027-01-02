@@ -15,6 +15,7 @@ export const EP = {
   from: ['ascend.v2', 'ascend.v1'], // name, field and first work come from the latest of these
   start: 'act1',
   faces: ['talos-idle', 'athena-calm'],
+  cover: 'floor', // what the title screen looks at
 };
 
 export const SUMMIT = 2917;
@@ -30,7 +31,8 @@ export const story = [
     { t: 'Something larger than a shrine.', r: [{ s: 'talos', t: 'Good. I have been hoping for larger.' }] },
   ] },
   { s: 'athena', enter: ['athena'], t: 'You are the one who came back. Mnemosyne sent word, and she does not send word about many.' },
-  { s: 'athena', t: 'I am Athena. Cities are my business, and so are the people who build them. I have watched your shrine through two nights of storm. It is sound work.' },
+  { s: 'athena', t: 'I am Athena. Cities are my business. I am due at a harbour wall before the rains, so you have me for the morning.' },
+  { s: 'athena', t: 'I looked over your shrine on the way. The roof sheds water and the door faces the road. It is sound work.' },
   { s: 'athena', e: 'stern', t: 'It holds six. Last night there were thirty travellers on that ledge, and twenty-four of them got wet.' },
   { choice: [
     { t: 'Talos, build them a town.', r: [{ s: 'talos', work: true, t: 'Building a town.' }] },
@@ -45,7 +47,7 @@ export const story = [
   ] },
   { s: 'athena', e: 'stern', t: 'It did what you asked. You asked for a town in one sentence, so it built the average of every town it has ever read about.' },
   { s: 'athena', t: 'My brother Ares begins every battle the way you began this town: loudly, and all at once. He has met me in the field twice, and he has lost twice.' },
-  { s: 'athena', t: 'You could correct it now, one complaint at a time, forty times. Or you could do it my way, which starts before the first stone.' },
+  { s: 'athena', t: 'You could correct it one complaint at a time, forty times over. I would rather clear the floor and measure first.' },
 
   // ───────────────────────────── Act 2
   { act: 2, id: 'act2', title: 'Before the first stone', scene: 'heap', alt: FLOOR },
@@ -54,7 +56,7 @@ export const story = [
   { fx: 'clear', wait: 1700 },
   { s: 'talos', t: 'Restored. There is no town. I will remember it fondly.' },
   { s: 'athena', t: 'You will not remember it at all, and for once that is a mercy.' },
-  { s: 'athena', t: 'Now. Before Talos lifts anything, it asks and you answer. Talos, you have three questions.' },
+  { s: 'athena', t: 'Talos, hands off the stone. You may ask three questions before you lift anything.' },
   { s: 'talos', t: 'Who is the town for?' },
   { choice: [
     { t: 'Travellers caught in storms.', r: [{ s: 'talos', t: 'Travellers, in storms. Then it needs a roof more than it needs a harbour.' }] },
@@ -64,16 +66,16 @@ export const story = [
   { choice: [
     { t: 'About thirty.', r: [{ s: 'talos', t: 'Thirty. That is five shrines.' }] },
     { t: "I don't know yet.", r: [
-      { s: 'athena', e: 'warm', t: 'An honest answer, and a good one. Say it whenever it is true. A plan can leave room for what you find out.' },
+      { s: 'athena', e: 'warm', t: 'Then leave it blank. A blank on the plan is better than a number you guessed, and it can be filled in when you know.' },
       { s: 'talos', t: 'Then I will write thirty, with a question mark.' },
     ] },
   ] },
   { s: 'talos', t: 'What do they need before anything else?' },
   { choice: [
     { t: 'Water, and somewhere dry to sleep.', r: [{ s: 'talos', t: 'Water and a dry bed. I did not build either. I see the difficulty now.' }] },
-    { t: 'I hadn’t thought about it until you asked.', r: [{ s: 'athena', t: 'That is what the questions are for. It is cheaper to find that out now than after the theatre.' }] },
+    { t: 'I hadn’t thought about it until you asked.', r: [{ s: 'athena', t: 'And now you have. It is cheaper to find that out here than after the theatre.' }] },
   ] },
-  { s: 'athena', t: 'Now the hard one, and it is yours to answer, not Talos’s. What is the smallest town that would be of use to someone tonight?' },
+  { s: 'athena', t: 'One more, and Talos cannot answer it for you. What is the smallest town that would be of use to someone tonight?' },
   { label: 'small' },
   { choice: [
     { t: 'All of it, only smaller.', go: 'smaller', once: true },
@@ -89,19 +91,19 @@ export const story = [
   { s: 'athena', t: 'I offered an olive tree, and they named the city after me. Start with the thing somebody can use.' },
   { go: 'small' },
   { label: 'smallest' },
-  { s: 'athena', e: 'warm', t: 'Yes. Someone could drink and sleep dry tonight. Everything else can be argued about tomorrow, by people who are no longer thirsty.' },
+  { s: 'athena', e: 'warm', t: 'Then someone drinks and sleeps dry tonight. Everything else can be argued about tomorrow, by people who are no longer thirsty.' },
 
   // ───────────────────────────── Act 3
   { act: 3, id: 'act3', title: 'The plan', scene: 'plan', alt: FLOOR },
-  { s: 'athena', enter: ['athena', 'talos'], t: 'Now Talos sets out the plan. On the floor, where all of us can read it, before it lifts a stone.' },
+  { s: 'athena', enter: ['athena', 'talos'], t: 'Talos, chalk the plan on the floor where all three of us can read it. Nothing gets lifted yet.' },
   { s: 'talos', work: true, t: 'Planning.' },
   { fx: 'plan1', wait: 2200 },
   { s: 'talos', t: 'Done. The plan has one step. Step one: build the town.' },
   { s: 'athena', e: 'stern', t: 'That is the same sentence with a number in front of it.' },
   { choice: [
-    { t: 'Break it into steps I can check.', r: [{ s: 'athena', e: 'warm', t: 'Yes. That is the whole of it: small steps, and a way to check each one.' }] },
+    { t: 'Break it into steps I can check.', r: [{ s: 'athena', e: 'warm', t: 'Small steps, and a way to check each one. I have nothing to add, which is rare.' }] },
     { t: 'What makes a good step?', r: [
-      { s: 'athena', t: 'It is small enough to finish today, and it ends with something you can check with your own eyes. If you cannot say how you would check it, it is not a step yet.' },
+      { s: 'athena', t: 'One piece you could finish today, that ends with something you can check with your own eyes. If there is nothing to check, split it again.' },
     ] },
   ] },
   { s: 'talos', work: true, t: 'Planning again.' },
@@ -112,13 +114,13 @@ export const story = [
   { choice: [
     { t: 'And the theatre?', r: [
       { s: 'talos', t: 'The theatre is on a list named Later. The harbour is there too. It is a long list.' },
-      { s: 'athena', t: 'Later is the most useful word in planning. Nothing on that list has been refused. It is only not today.' },
+      { s: 'athena', t: 'Nothing on that list has been refused. It is waiting its turn, and a theatre can wait longer than a well.' },
     ] },
     { t: 'That is a short plan.', r: [
       { s: 'athena', t: 'It is a plan you will finish. The long ones mostly get finished by nobody.' },
     ] },
   ] },
-  { s: 'athena', t: 'Now read it, before anything is built. This is the cheapest moment you will ever have to change your mind, because there is nothing yet to tear down.' },
+  { s: 'athena', t: 'Now read it, while it is still chalk. A thumb mends a drawing, and it takes a crowbar to mend a wall.' },
   { choice: [
     { t: 'Six beds, for thirty travellers?', r: [
       { s: 'talos', t: 'You said the smallest of use. Six tonight. I have written “more beds” at the top of Later.' },
@@ -128,7 +130,7 @@ export const story = [
       { s: 'athena', t: 'Then tell it so. It should not lift a stone until you have.' },
     ] },
   ] },
-  { s: 'athena', t: 'The plan stays on this floor. Tomorrow Talos will read its tablet, then the plan, and know which step it is on without asking you.' },
+  { s: 'athena', t: 'The plan stays on this floor, beside Mnemosyne’s tablet. Tomorrow Talos reads both and knows which step it is on without asking you.' },
 
   // ───────────────────────────── Act 4
   { act: 4, id: 'act4', title: 'One step', scene: 'build', alt: FLOOR },
@@ -144,7 +146,7 @@ export const story = [
       { s: 'athena', e: 'stern', t: 'Later.' },
     ] },
   ] },
-  { s: 'athena', t: 'Check it yourself. Don’t ask Talos whether it works. It will say yes. It always says yes.' },
+  { s: 'athena', t: 'Lower the bucket yourself. I never take a mason’s word that a well holds water, and Talos is always pleased with its own work.' },
   { choice: [{ t: 'Lower the bucket.' }] },
   { fx: 'check1', wait: 2200 },
   { s: 'talos', t: 'The bucket is full. Step one is done, and sealed: “A well that gives water.”' },
@@ -155,11 +157,11 @@ export const story = [
   { s: 'talos', t: 'Done. One house, six beds.' },
   { choice: [{ t: 'Open the door.' }] },
   { s: 'talos', t: 'There is a difficulty. There is no door. I built the beds first, and the walls went up around them.' },
-  { s: 'athena', t: 'Good. Now see what that mistake costs you.' },
+  { s: 'athena', t: 'Six beds, walled in. Now see what that mistake costs you.' },
   { choice: [{ t: 'Go back to the seal and build step two again.' }] },
   { fx: 'undo', wait: 1600 },
   { s: 'talos', t: 'Restored. The well is still here, and still full. Only the house is gone.' },
-  { s: 'athena', t: 'This morning one mistake cost you a town. Just now it cost you one house, and the well never moved. Small steps are how you get small mistakes.' },
+  { s: 'athena', t: 'This morning one mistake cost you a town. Just now it cost you one house, and the well never moved. That is what the small steps are for.' },
   { s: 'talos', work: true, t: 'Building step two again. Door first.' },
   { fx: 'house2', wait: 2400 },
   { choice: [{ t: 'Pour water on the roof, then open the door.' }] },
@@ -185,31 +187,31 @@ export const story = [
 
   // ───────────────────────────── Act 5
   { act: 5, id: 'act5', title: 'The third trial', scene: 'after', alt: FLOOR },
-  { s: 'athena', enter: ['athena'], t: 'That is how something large gets built. Ask first. Choose the smallest piece that is useful. Write the steps. Build one, check it, seal it, and only then the next.' },
+  { s: 'athena', enter: ['athena'], t: 'That is a town begun, and I am late for a harbour wall. Before I go: you look as though you have drawn a conclusion.' },
   { choice: [
     { t: 'So from now on I plan everything first.', r: [
-      { s: 'athena', e: 'stern', t: 'No. That is my brother’s mistake turned inside out. He never plans, and you would never start.' },
+      { s: 'athena', t: 'Then you would spend the summer drawing a stool and never sit on it.' },
     ] },
     { t: 'The shrine didn’t need any of this.', r: [
       { s: 'athena', e: 'warm', t: 'It did not, and you were right not to give it any.' },
     ] },
   ] },
-  { s: 'athena', t: 'Your shrine had no plan. You asked, you looked, you asked again, and you found out what it was by building it. For something small, or something you do not understand yet, that is the right way, and often the faster one.' },
+  { s: 'athena', t: 'Your shrine had no plan. You asked, you looked, and you found out what it was by building it. For something small, or something you do not understand yet, that is often the faster way.' },
   { s: 'athena', t: 'A plan is for when the work is too large to hold in your head, or when a wrong turn would cost you a day. For everything else, begin, and find out as you go.' },
   { choice: [
     { t: 'How do I tell which is which?', r: [
       { s: 'athena', t: 'At first you won’t, and it will not matter much. You have a seal, so a wrong guess costs you one sentence.' },
     ] },
     { t: 'I am going to get that wrong.', r: [
-      { s: 'athena', t: 'Several times. You have a seal, so each one will cost you a sentence.' },
+      { s: 'athena', t: 'Several times, as I did. You have a seal, so each one will cost you a sentence.' },
     ] },
   ] },
-  { s: 'athena', t: 'Zeus told you about Hephaestus and his nine years at the forge. Those years gave him more than an arm. They taught him to tell, before he picked anything up, whether a job wanted a drawing or only a hammer and a second look.' },
-  { s: 'athena', t: 'You are skipping the anvil. You cannot skip that. It comes the way Zeus said yours would: ask for things, look hard at what comes back, and do it again. Each thing you build teaches you a little more about which kind it was.' },
+  { s: 'athena', t: 'Zeus told you Hephaestus spent nine years at the forge. What those years taught him was to tell, before he picked anything up, whether a job wanted a drawing or only a hammer and a second look.' },
+  { s: 'athena', t: 'That sense is the one part of the anvil you cannot skip. It comes the way Zeus said yours would: ask for things, look hard at what comes back, and do it again.' },
   { s: 'athena', e: 'warm', t: 'I came out of my father’s head fully armed and already knowing. That has happened exactly once. Everyone else learns it by building, and you have already started.' },
   { s: 'athena', t: 'So. Think of something in {domain} that is too big to ask for in one sentence.' },
   { choice: [
-    { t: 'I have something in mind.', r: [{ s: 'athena', e: 'warm', t: 'Good. Don’t tell your agent all of it at once.' }] },
+    { t: 'I have something in mind.', r: [{ s: 'athena', e: 'warm', t: 'Keep half of it back until your agent has asked its questions.' }] },
     { t: "I can't think of anything big enough.", r: [
       { when: ['thing', '*'], s: 'athena', t: 'Then take {thing}, and ask what it would need before a stranger could use it. That is always larger than it looks.' },
       { when: ['thing', ''], s: 'athena', t: 'Then take the first thing you made, and ask what it would need before a stranger could use it. That is always larger than it looks.' },
@@ -218,22 +220,20 @@ export const story = [
   { label: 'trial' },
   { trial: true, id: 'trialcard', scene: 'after', alt: FLOOR, yes: 'back', no: 'notyet' },
   { label: 'notyet' },
-  { s: 'athena', enter: ['athena'], t: 'I am patient. It is most of what strategy is.' },
+  { s: 'athena', enter: ['athena'], t: 'There is no hurry. I have a harbour survey to read, and I read slowly on purpose.' },
   { go: 'trial' },
 
   // ───────────────────────────── The return
   { label: 'back' },
-  { s: 'athena', enter: ['athena'], t: "You're back. What did you plan?" },
+  { s: 'athena', enter: ['athena'], t: "You're back, and so am I. The wall was sound. What did you plan?" },
   { input: 'made', ask: 'What did you plan?', placeholder: 'a page that compares three sites side by side' },
-  { when: ['made', '*'], s: 'athena', t: '{Made}. Larger than a shrine. Good.' },
-  { s: 'athena', t: 'Did your agent ask you questions before it wrote the plan?' },
+  { when: ['made', '*'], s: 'athena', t: '{Made}. That is more than an afternoon’s work.' },
+  { s: 'athena', t: 'Did your agent ask its questions first, or did it reach for the hammer?' },
   { choice: [
     { t: "Yes. One of them I hadn't thought about.", r: [{ s: 'athena', e: 'warm', t: 'That one question was the reason to plan at all.' }] },
-    { t: 'It went straight to building.', r: [{ s: 'athena', t: 'Then stop it and say so: plan first, no building. You are allowed to interrupt. You are the one with the plan.' }] },
+    { t: 'It went straight to building.', r: [{ s: 'athena', t: 'Then stop it and say so: plan first, no building. An eager builder lays stone all day unless someone holds up a hand.' }] },
   ] },
-  { s: 'athena', t: 'Zeus raised you, and Mnemosyne wrote you down. I do not hand out titles. I lend tools, to people I expect to use them.' },
-
-  { s: 'athena', e: 'warm', t: 'These are my dividers. Keep them, {name}, God of {Domain}. Measure when it matters. When it doesn’t, just begin.' },
+  { s: 'athena', e: 'warm', t: 'These are my dividers. Keep them, {name}, God of {Domain}, for the jobs too large to hold in your head. The small ones you can simply begin.' },
   { ascend: true, id: 'ending', scene: 'town', fx: 'future', after: 'town', work: 'made' },
 
   // ───────────────────────────── Epilogue
@@ -248,7 +248,8 @@ export const story = [
 export const TRIAL = {
   who: 'athena',
   e: 'warm',
-  say: "This one is big, so it gets a plan. Let it ask its questions, answer honestly, including “I don't know yet”, and read the plan before anything is built. I'll be here.",
+  say: "Let it ask its questions, and answer honestly, including “I don't know yet”. Read the plan while it is still chalk. I'll be at the harbour wall.",
+
 };
 
 // The prompt the reader pastes into their own agent.
